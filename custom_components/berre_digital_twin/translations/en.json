@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Digital Twin — Villa Berre-les-Alpes (Parcel AK 5)",
+        "description": "Bind your Home Assistant physical entities to the georeferenced thermal, solar, pool (12×6 m), and hillside irrigation (4,290 m²) twin at 414.6 m elevation.",
+        "data": {
+          "weather_entity": "Weather entity (e.g. weather.maison)",
+          "outdoor_temp_entity": "Dedicated outdoor temperature sensor (optional)",
+          "pool_temp_entity": "Pool water temperature sensor",
+          "west_shutters_entity": "West terrace roller shutters",
+          "pool_cover_entity": "Submerged pool shutter cover",
+          "twin_server_url": "3D Digital Twin viewer URL (optional, e.g. http://192.168.1.50:8765)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "The Parcel AK 5 Digital Twin is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Berre-les-Alpes Digital Twin Options",
+        "data": {
+          "weather_entity": "Weather entity",
+          "outdoor_temp_entity": "Dedicated outdoor temperature sensor",
+          "pool_temp_entity": "Pool water temperature sensor",
+          "west_shutters_entity": "West terrace roller shutters",
+          "pool_cover_entity": "Submerged pool shutter cover",
+          "twin_server_url": "3D Digital Twin viewer URL"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+simulate_scenario:
+  name: Simuler un scénario contrefactuel 24h
+  description: >-
+    Exécute le moteur physique multi-zones de la villa de Berre-les-Alpes (AK 5, 414.6 m)
+    sur 24 heures pour comparer le fonctionnement de référence à la stratégie prédictive Home Assistant.
+  fields:
+    mean_outdoor_temp_c:
+      name: Température extérieure moyenne (°C)
+      default: 12.0
+      selector:
+        number:
+          min: -5
+          max: 38
+          step: 0.5
+          unit_of_measurement: "°C"
+    diurnal_swing_c:
+      name: Amplitude thermique jour/nuit (°C)
+      default: 8.5
+      selector:
+        number:
+          min: 2
+          max: 18
+          step: 0.5
+          unit_of_measurement: "°C"
+    cloud_cover_pct:
+      name: Nébulosité (%)
+      default: 15
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+    pool_water_temp_c:
+      name: Température initiale eau piscine (°C)
+      default: 15.0
+      selector:
+        number:
+          min: 6
+          max: 32
+          step: 0.5
+          unit_of_measurement: "°C"

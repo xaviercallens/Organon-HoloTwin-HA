@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "metadata": {
+    "subsystem_id": "SUB-CAVE-ATELIER-24V",
+    "location": "Mediterranean Hillside Reference Site (06)",
+    "coordinates": {
+      "lat": 43.82,
+      "lon": 7.32,
+      "elevation_m": 415.0
+    },
+    "version": "4.0.0"
+  },
+  "physical_dimensions": {
+    "total_cave_area_m2": 120.0,
+    "total_cave_volume_m3": 288.0,
+    "passive_cave_buffer_area_m2": 90.0,
+    "atelier_area_m2": 30.0,
+    "atelier_volume_m3": 75.0,
+    "thermal_capacity_air_kJ_K": 90.5,
+    "wall_time_constant_h": 48.0,
+    "ground_temp_winter_C": 13.5,
+    "ground_temp_summer_C": 19.5,
+    "door_undercut_canadian_well_cm2": 175.0
+  },
+  "electrical_model_24v_atelier": {
+    "dc_bus_voltage_nominal_V": 24.0,
+    "voltage_operating_range_V": [
+      23.8,
+      28.8
+    ],
+    "battery_pack": {
+      "model": "2x PowerBattery PM/355/130 (12V 130Ah K100)",
+      "technology": "Lead_Acid_Deep_Cycle_Flooded",
+      "configuration": "2S1P_with_24V_Active_Balancer",
+      "capacity_K100_Ah": 130.0,
+      "capacity_C20_Ah": 105.0,
+      "raw_energy_C20_Wh": 2520.0,
+      "max_admissible_dod_pct": 50.0,
+      "usable_energy_kWh": 1.26,
+      "absorption_voltage_V": 28.8,
+      "float_voltage_V": 27.4,
+      "back_to_grid_voltage_V": 24.1,
+      "back_to_battery_voltage_V": 27.0,
+      "dc_fuse_A": 125
+    },
+    "inverter": {
+      "model": "ECO-WORTHY-3000W-24V-MPPT-60A",
+      "rated_power_W": 3000.0,
+      "mppt_max_current_A": 60.0,
+      "idle_power_W": 42.0,
+      "efficiency_part_load_pct": 86.0,
+      "ac_backup_input": "EDF_Tempo_230V"
+    },
+    "pv_array_atelier": {
+      "panel_count": 4,
+      "mounting": "Pose au sol Sud/Sud-Ouest (ombrage partiel olivier)",
+      "string_voc_range_V": [
+        40.0,
+        80.0
+      ]
+    },
+    "loads_nominal": {
+      "hexafresh_hexa_pro_W": 310.0,
+      "hexafresh_hexa_pro_max_W": 440.0,
+      "stirring_fan_W": 35.0,
+      "total_ac_load_W": 345.0,
+      "total_dc_draw_W": 446.0,
+      "dc_current_A": 18.6,
+      "night_battery_operation": "FORBIDDEN_DESTRUCTIVE (<30 cycles)"
+    }
+  },
+  "thermal_hygro_model": {
+    "unit_model": "HEXAFRESH HEXA Pro HXF23-PRO(CHP) (R290a 65g)",
+    "winter_dry_mode": {
+      "circuit": "Closed_Loop (saut-de-loup fermé, porte bois étanche)",
+      "electric_power_W": 310.0,
+      "condensation_rate_kg_h": 0.15,
+      "latent_gain_W": 103.0,
+      "thermal_gain_net_W": 413.0,
+      "airflow_m3_h": 80.0,
+      "expected_delta_T_4h_K": 2.3
+    },
+    "summer_cold_mode": {
+      "exhaust": "Gaine Ø100 mm sur panneau XPS 40 mm fenêtre saut-de-loup",
+      "rated_cooling_capacity_W": -750.0,
+      "airflow_m3_h": 80.0,
+      "window_leak_bad_case_net_W": -424.0,
+      "canadian_well_cave_90m2_gain_W": -54.0,
+      "effective_cooling_net_W": -804.0
+    },
+    "parasitic_moisture_hazard": {
+      "source": "Condensats dégivrage Daikin ARXF71A5V1B9 & 2AMXF40B2V1B (5-10 L/j)",
+      "critical_fix": "Déviation immédiate tuyau annelé blanc hors saut-de-loup vers PVC Ø32 pelouse/EP + plaque polycarbonate inclinée"
+    }
+  },
+  "hosted_assets_and_labs": {
+    "additive_manufacturing": [
+      {
+        "name": "Creality K1 Max (300x300 mm, caisson fermé)",
+        "rule": "Retirer bâche plastique externe, panier 100g silica gel interne"
+      },
+      {
+        "name": "Elegoo Neptune 3 Pro (FDM châssis ouvert)",
+        "rule": "Tente souple ignifugée + conteneurs bobines étanches + graisse PTFE axe Z"
+      },
+      {
+        "name": "Elegoo Résine LCD",
+        "rule": "Vidange bac FEP après session + préchauffage >= 20 °C avant impression"
+      }
+    ],
+    "metrology_sensors": [
+      {
+        "id": "ENV-BME280-DUAL",
+        "hardware": "ESP32 + 2x BME280 (Indoor/Outdoor Magnus-Tetens Differential Hygrostat)"
+      },
+      {
+        "id": "ADC-24V-BUS",
+        "hardware": "ADS1115 16-bit differential DC bus & environmental logger"
+      }
+    ]
+  },
+  "control_rules": {
+    "solar_run_window": {
+      "season_winter": {
+        "start_time": "11:00",
+        "end_time": "15:00"
+      },
+      "season_summer": {
+        "start_time": "10:00",
+        "end_time": "17:00"
+      }
+    },
+    "dew_point_differential_ventilation": {
+      "min_delta_absolute_humidity_g_m3": 1.0,
+      "target_rh_indoor_pct_high": 55.0,
+      "target_rh_indoor_pct_low": 45.0,
+      "min_indoor_temp_C": 10.0,
+      "resin_printing_min_temp_C": 20.0
+    }
+  }
+}

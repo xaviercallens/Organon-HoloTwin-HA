@@ -1,0 +1,1919 @@
+{
+  "metadata": {
+    "name": "Organon Holo-Twin v4.0 — Mediterranean Hillside Villa & Autonomous Microgrid",
+    "version": "4.0.0",
+    "license": "MIT",
+    "description": "Open-source 3D Digital Twin, Multi-Node RC Calorific Model, 4-Season Permaculture/Water/Solar Simulator & Home Assistant Integration"
+  },
+  "location": {
+    "postal_code": "06390",
+    "sector": "Alpes-Maritimes Hinterland Hillside Reference Site (~415 m)",
+    "cadastral_parcel": "REF-HILLSIDE-4290M2",
+    "parcel_area_m2": 4290,
+    "latitude": 43.82,
+    "longitude": 7.32,
+    "elevation_m": 415.0,
+    "elevation_range_m": [
+      390.0,
+      422.0
+    ],
+    "climate_zone_rt": "H3 (Mediterranean hillside ~415 m)",
+    "principal_axis_deg": 162.7,
+    "main_facade_azimuth_deg": 252.7,
+    "grid_connection": "3-Phase 400V/230V + Linky Algebraic Phase Compensation",
+    "electricity_contract": "EDF Tempo (20 kWh/day baseline)"
+  },
+  "geometry": {
+    "parcel_xy_m": [
+      [
+        12.41,
+        23.99
+      ],
+      [
+        6.06,
+        23.36
+      ],
+      [
+        -17.12,
+        20.72
+      ],
+      [
+        -18.98,
+        20.53
+      ],
+      [
+        -29.87,
+        19.48
+      ],
+      [
+        -42.6,
+        18.14
+      ],
+      [
+        -44.66,
+        17.3
+      ],
+      [
+        -45.33,
+        17.01
+      ],
+      [
+        -46.7,
+        16.02
+      ],
+      [
+        -52.62,
+        11.63
+      ],
+      [
+        -55.17,
+        9.21
+      ],
+      [
+        -64.41,
+        6.25
+      ],
+      [
+        -65.18,
+        5.86
+      ],
+      [
+        -65.61,
+        5.54
+      ],
+      [
+        -65.97,
+        5.18
+      ],
+      [
+        -67.69,
+        1.57
+      ],
+      [
+        -68.16,
+        0.4
+      ],
+      [
+        -68.32,
+        -0.29
+      ],
+      [
+        -68.7,
+        -2.45
+      ],
+      [
+        -68.77,
+        -3.43
+      ],
+      [
+        -68.71,
+        -4.11
+      ],
+      [
+        -68.55,
+        -4.79
+      ],
+      [
+        -68.29,
+        -5.52
+      ],
+      [
+        -65.9,
+        -9.41
+      ],
+      [
+        -65.55,
+        -9.78
+      ],
+      [
+        -65.22,
+        -10.11
+      ],
+      [
+        -64.95,
+        -10.37
+      ],
+      [
+        -64.63,
+        -10.56
+      ],
+      [
+        -53.37,
+        -13.36
+      ],
+      [
+        -44.24,
+        -15.29
+      ],
+      [
+        -42.53,
+        -15.67
+      ],
+      [
+        -41.24,
+        -15.97
+      ],
+      [
+        -40.43,
+        -16.14
+      ],
+      [
+        -39.82,
+        -16.32
+      ],
+      [
+        -39.25,
+        -16.56
+      ],
+      [
+        -38.64,
+        -16.88
+      ],
+      [
+        -38.06,
+        -17.22
+      ],
+      [
+        -37.64,
+        -17.53
+      ],
+      [
+        -37.22,
+        -17.98
+      ],
+      [
+        -36.8,
+        -18.64
+      ],
+      [
+        -36.39,
+        -19.32
+      ],
+      [
+        -35.61,
+        -21.38
+      ],
+      [
+        -35.35,
+        -22.49
+      ],
+      [
+        -35.34,
+        -23.64
+      ],
+      [
+        -35.81,
+        -27.51
+      ],
+      [
+        -33.96,
+        -31.43
+      ],
+      [
+        -33.08,
+        -34.28
+      ],
+      [
+        -32.22,
+        -37.02
+      ],
+      [
+        -31.2,
+        -43.07
+      ],
+      [
+        -31.01,
+        -46.45
+      ],
+      [
+        -30.73,
+        -46.37
+      ],
+      [
+        -16.55,
+        -42.37
+      ],
+      [
+        -6.6,
+        -39.72
+      ],
+      [
+        -4.45,
+        -39.09
+      ],
+      [
+        10.17,
+        -34.79
+      ],
+      [
+        27.33,
+        -30.55
+      ],
+      [
+        30.62,
+        -29.3
+      ],
+      [
+        30.23,
+        -27.25
+      ],
+      [
+        29.52,
+        -25.32
+      ],
+      [
+        29.08,
+        -24.31
+      ],
+      [
+        24.39,
+        -13.28
+      ],
+      [
+        18.54,
+        -0.65
+      ],
+      [
+        16.02,
+        7.17
+      ],
+      [
+        12.41,
+        23.99
+      ]
+    ],
+    "main_villa_xy_m": [
+      [
+        -2.06,
+        -10.32
+      ],
+      [
+        8.31,
+        -7.1
+      ],
+      [
+        5.95,
+        0.42
+      ],
+      [
+        4.96,
+        0.08
+      ],
+      [
+        3.7,
+        3.91
+      ],
+      [
+        4.78,
+        4.41
+      ],
+      [
+        2.42,
+        11.98
+      ],
+      [
+        -8.01,
+        8.8
+      ],
+      [
+        -6.5,
+        4.44
+      ],
+      [
+        -5.54,
+        4.8
+      ],
+      [
+        -2.41,
+        -5.59
+      ],
+      [
+        -3.36,
+        -5.92
+      ],
+      [
+        -2.06,
+        -10.32
+      ]
+    ],
+    "main_villa_footprint_m2": 200.31,
+    "west_covered_terrace_xy_m": [
+      [
+        -2.06,
+        -10.32
+      ],
+      [
+        -3.36,
+        -5.92
+      ],
+      [
+        -2.41,
+        -5.59
+      ],
+      [
+        -5.54,
+        4.8
+      ],
+      [
+        -6.5,
+        4.44
+      ],
+      [
+        -8.47,
+        3.71
+      ],
+      [
+        -3.96,
+        -10.92
+      ],
+      [
+        -2.06,
+        -10.32
+      ]
+    ],
+    "west_covered_terrace_m2": 42.57,
+    "south_annex_xy_m": [
+      [
+        -13.4,
+        -24.77
+      ],
+      [
+        -16.7,
+        -26.41
+      ],
+      [
+        -17.26,
+        -25.4
+      ],
+      [
+        -18.39,
+        -25.98
+      ],
+      [
+        -17.93,
+        -26.97
+      ],
+      [
+        -18.95,
+        -27.48
+      ],
+      [
+        -17.07,
+        -31.27
+      ],
+      [
+        -11.54,
+        -28.48
+      ],
+      [
+        -13.4,
+        -24.77
+      ]
+    ],
+    "south_annex_m2": 27.34,
+    "satellite_features_xy_m": {
+      "pool_water": [
+        [
+          -22.27,
+          2.27
+        ],
+        [
+          -16.68,
+          4.45
+        ],
+        [
+          -12.75,
+          -6.86
+        ],
+        [
+          -18.34,
+          -9.04
+        ]
+      ],
+      "pool_deck": [
+        [
+          -25.38,
+          5.29
+        ],
+        [
+          -17.3,
+          8.23
+        ],
+        [
+          -17.75,
+          9.96
+        ],
+        [
+          -16.08,
+          10.61
+        ],
+        [
+          -10.05,
+          -7.81
+        ],
+        [
+          -18.7,
+          -11.08
+        ]
+      ],
+      "pool_house_terrace": [
+        [
+          -14.16,
+          -9.36
+        ],
+        [
+          -12.34,
+          -8.65
+        ],
+        [
+          -9.52,
+          -11.88
+        ],
+        [
+          -13.15,
+          -13.29
+        ],
+        [
+          -15.19,
+          -11.34
+        ]
+      ],
+      "east_terrace": [
+        [
+          2.38,
+          12.02
+        ],
+        [
+          5.3,
+          12.62
+        ],
+        [
+          11.76,
+          -5.86
+        ],
+        [
+          8.32,
+          -7.07
+        ]
+      ],
+      "east_entry_bridge": [
+        [
+          8.72,
+          3.46
+        ],
+        [
+          13.4,
+          5.2
+        ],
+        [
+          14.05,
+          3.24
+        ],
+        [
+          9.37,
+          1.51
+        ]
+      ],
+      "west_lower_walkway": [
+        [
+          -16.08,
+          10.61
+        ],
+        [
+          -11.89,
+          12.78
+        ],
+        [
+          -8.0,
+          8.82
+        ],
+        [
+          -2.1,
+          -10.28
+        ],
+        [
+          -3.3,
+          -14.14
+        ],
+        [
+          -6.5,
+          -15.38
+        ],
+        [
+          -10.05,
+          -7.81
+        ]
+      ],
+      "chimneys": [
+        [
+          -6.26,
+          4.41
+        ],
+        [
+          -3.13,
+          -4.58
+        ]
+      ]
+    },
+    "terrain_grid": {
+      "nx": 12,
+      "ny": 10,
+      "x_min": -75.0,
+      "x_max": 35.0,
+      "y_min": -50.0,
+      "y_max": 30.0,
+      "points": [
+        {
+          "ix": 0,
+          "iy": 0,
+          "x": -75.0,
+          "y": -50.0,
+          "z": 389.89
+        },
+        {
+          "ix": 1,
+          "iy": 0,
+          "x": -65.0,
+          "y": -50.0,
+          "z": 393.19
+        },
+        {
+          "ix": 2,
+          "iy": 0,
+          "x": -55.0,
+          "y": -50.0,
+          "z": 396.49
+        },
+        {
+          "ix": 3,
+          "iy": 0,
+          "x": -45.0,
+          "y": -50.0,
+          "z": 398.66
+        },
+        {
+          "ix": 4,
+          "iy": 0,
+          "x": -35.0,
+          "y": -50.0,
+          "z": 401.77
+        },
+        {
+          "ix": 5,
+          "iy": 0,
+          "x": -25.0,
+          "y": -50.0,
+          "z": 404.7
+        },
+        {
+          "ix": 6,
+          "iy": 0,
+          "x": -15.0,
+          "y": -50.0,
+          "z": 407.43
+        },
+        {
+          "ix": 7,
+          "iy": 0,
+          "x": -5.0,
+          "y": -50.0,
+          "z": 409.95
+        },
+        {
+          "ix": 8,
+          "iy": 0,
+          "x": 5.0,
+          "y": -50.0,
+          "z": 412.3
+        },
+        {
+          "ix": 9,
+          "iy": 0,
+          "x": 15.0,
+          "y": -50.0,
+          "z": 414.49
+        },
+        {
+          "ix": 10,
+          "iy": 0,
+          "x": 25.0,
+          "y": -50.0,
+          "z": 416.64
+        },
+        {
+          "ix": 11,
+          "iy": 0,
+          "x": 35.0,
+          "y": -50.0,
+          "z": 418.82
+        },
+        {
+          "ix": 0,
+          "iy": 1,
+          "x": -75.0,
+          "y": -41.11,
+          "z": 391.5
+        },
+        {
+          "ix": 1,
+          "iy": 1,
+          "x": -65.0,
+          "y": -41.11,
+          "z": 394.37
+        },
+        {
+          "ix": 2,
+          "iy": 1,
+          "x": -55.0,
+          "y": -41.11,
+          "z": 397.41
+        },
+        {
+          "ix": 3,
+          "iy": 1,
+          "x": -45.0,
+          "y": -41.11,
+          "z": 399.45
+        },
+        {
+          "ix": 4,
+          "iy": 1,
+          "x": -35.0,
+          "y": -41.11,
+          "z": 402.42
+        },
+        {
+          "ix": 5,
+          "iy": 1,
+          "x": -25.0,
+          "y": -41.11,
+          "z": 405.24
+        },
+        {
+          "ix": 6,
+          "iy": 1,
+          "x": -15.0,
+          "y": -41.11,
+          "z": 407.89
+        },
+        {
+          "ix": 7,
+          "iy": 1,
+          "x": -5.0,
+          "y": -41.11,
+          "z": 410.37
+        },
+        {
+          "ix": 8,
+          "iy": 1,
+          "x": 5.0,
+          "y": -41.11,
+          "z": 412.7
+        },
+        {
+          "ix": 9,
+          "iy": 1,
+          "x": 15.0,
+          "y": -41.11,
+          "z": 414.9
+        },
+        {
+          "ix": 10,
+          "iy": 1,
+          "x": 25.0,
+          "y": -41.11,
+          "z": 417.08
+        },
+        {
+          "ix": 11,
+          "iy": 1,
+          "x": 35.0,
+          "y": -41.11,
+          "z": 419.32
+        },
+        {
+          "ix": 0,
+          "iy": 2,
+          "x": -75.0,
+          "y": -32.22,
+          "z": 392.43
+        },
+        {
+          "ix": 1,
+          "iy": 2,
+          "x": -65.0,
+          "y": -32.22,
+          "z": 395.12
+        },
+        {
+          "ix": 2,
+          "iy": 2,
+          "x": -55.0,
+          "y": -32.22,
+          "z": 398.04
+        },
+        {
+          "ix": 3,
+          "iy": 2,
+          "x": -45.0,
+          "y": -32.22,
+          "z": 400.02
+        },
+        {
+          "ix": 4,
+          "iy": 2,
+          "x": -35.0,
+          "y": -32.22,
+          "z": 402.9
+        },
+        {
+          "ix": 5,
+          "iy": 2,
+          "x": -25.0,
+          "y": -32.22,
+          "z": 405.63
+        },
+        {
+          "ix": 6,
+          "iy": 2,
+          "x": -15.0,
+          "y": -32.22,
+          "z": 408.21
+        },
+        {
+          "ix": 7,
+          "iy": 2,
+          "x": -5.0,
+          "y": -32.22,
+          "z": 410.65
+        },
+        {
+          "ix": 8,
+          "iy": 2,
+          "x": 5.0,
+          "y": -32.22,
+          "z": 412.94
+        },
+        {
+          "ix": 9,
+          "iy": 2,
+          "x": 15.0,
+          "y": -32.22,
+          "z": 415.13
+        },
+        {
+          "ix": 10,
+          "iy": 2,
+          "x": 25.0,
+          "y": -32.22,
+          "z": 417.32
+        },
+        {
+          "ix": 11,
+          "iy": 2,
+          "x": 35.0,
+          "y": -32.22,
+          "z": 419.58
+        },
+        {
+          "ix": 0,
+          "iy": 3,
+          "x": -75.0,
+          "y": -23.33,
+          "z": 394.65
+        },
+        {
+          "ix": 1,
+          "iy": 3,
+          "x": -65.0,
+          "y": -23.33,
+          "z": 397.07
+        },
+        {
+          "ix": 2,
+          "iy": 3,
+          "x": -55.0,
+          "y": -23.33,
+          "z": 399.78
+        },
+        {
+          "ix": 3,
+          "iy": 3,
+          "x": -45.0,
+          "y": -23.33,
+          "z": 401.63
+        },
+        {
+          "ix": 4,
+          "iy": 3,
+          "x": -35.0,
+          "y": -23.33,
+          "z": 404.28
+        },
+        {
+          "ix": 5,
+          "iy": 3,
+          "x": -25.0,
+          "y": -23.33,
+          "z": 406.78
+        },
+        {
+          "ix": 6,
+          "iy": 3,
+          "x": -15.0,
+          "y": -23.33,
+          "z": 409.14
+        },
+        {
+          "ix": 7,
+          "iy": 3,
+          "x": -5.0,
+          "y": -23.33,
+          "z": 411.4
+        },
+        {
+          "ix": 8,
+          "iy": 3,
+          "x": 5.0,
+          "y": -23.33,
+          "z": 413.58
+        },
+        {
+          "ix": 9,
+          "iy": 3,
+          "x": 15.0,
+          "y": -23.33,
+          "z": 415.71
+        },
+        {
+          "ix": 10,
+          "iy": 3,
+          "x": 25.0,
+          "y": -23.33,
+          "z": 417.87
+        },
+        {
+          "ix": 11,
+          "iy": 3,
+          "x": 35.0,
+          "y": -23.33,
+          "z": 420.12
+        },
+        {
+          "ix": 0,
+          "iy": 4,
+          "x": -75.0,
+          "y": -14.44,
+          "z": 396.98
+        },
+        {
+          "ix": 1,
+          "iy": 4,
+          "x": -65.0,
+          "y": -14.44,
+          "z": 399.2
+        },
+        {
+          "ix": 2,
+          "iy": 4,
+          "x": -55.0,
+          "y": -14.44,
+          "z": 401.73
+        },
+        {
+          "ix": 3,
+          "iy": 4,
+          "x": -45.0,
+          "y": -14.44,
+          "z": 403.44
+        },
+        {
+          "ix": 4,
+          "iy": 4,
+          "x": -35.0,
+          "y": -14.44,
+          "z": 405.86
+        },
+        {
+          "ix": 5,
+          "iy": 4,
+          "x": -25.0,
+          "y": -14.44,
+          "z": 408.09
+        },
+        {
+          "ix": 6,
+          "iy": 4,
+          "x": -15.0,
+          "y": -14.44,
+          "z": 410.2
+        },
+        {
+          "ix": 7,
+          "iy": 4,
+          "x": -5.0,
+          "y": -14.44,
+          "z": 412.25
+        },
+        {
+          "ix": 8,
+          "iy": 4,
+          "x": 5.0,
+          "y": -14.44,
+          "z": 414.28
+        },
+        {
+          "ix": 9,
+          "iy": 4,
+          "x": 15.0,
+          "y": -14.44,
+          "z": 416.34
+        },
+        {
+          "ix": 10,
+          "iy": 4,
+          "x": 25.0,
+          "y": -14.44,
+          "z": 418.46
+        },
+        {
+          "ix": 11,
+          "iy": 4,
+          "x": 35.0,
+          "y": -14.44,
+          "z": 420.66
+        },
+        {
+          "ix": 0,
+          "iy": 5,
+          "x": -75.0,
+          "y": -5.56,
+          "z": 399.03
+        },
+        {
+          "ix": 1,
+          "iy": 5,
+          "x": -65.0,
+          "y": -5.56,
+          "z": 401.12
+        },
+        {
+          "ix": 2,
+          "iy": 5,
+          "x": -55.0,
+          "y": -5.56,
+          "z": 403.5
+        },
+        {
+          "ix": 3,
+          "iy": 5,
+          "x": -45.0,
+          "y": -5.56,
+          "z": 405.09
+        },
+        {
+          "ix": 4,
+          "iy": 5,
+          "x": -35.0,
+          "y": -5.56,
+          "z": 407.29
+        },
+        {
+          "ix": 5,
+          "iy": 5,
+          "x": -25.0,
+          "y": -5.56,
+          "z": 409.28
+        },
+        {
+          "ix": 6,
+          "iy": 5,
+          "x": -15.0,
+          "y": -5.56,
+          "z": 411.18
+        },
+        {
+          "ix": 7,
+          "iy": 5,
+          "x": -5.0,
+          "y": -5.56,
+          "z": 413.04
+        },
+        {
+          "ix": 8,
+          "iy": 5,
+          "x": 5.0,
+          "y": -5.56,
+          "z": 414.95
+        },
+        {
+          "ix": 9,
+          "iy": 5,
+          "x": 15.0,
+          "y": -5.56,
+          "z": 416.94
+        },
+        {
+          "ix": 10,
+          "iy": 5,
+          "x": 25.0,
+          "y": -5.56,
+          "z": 419.0
+        },
+        {
+          "ix": 11,
+          "iy": 5,
+          "x": 35.0,
+          "y": -5.56,
+          "z": 421.14
+        },
+        {
+          "ix": 0,
+          "iy": 6,
+          "x": -75.0,
+          "y": 3.33,
+          "z": 400.35
+        },
+        {
+          "ix": 1,
+          "iy": 6,
+          "x": -65.0,
+          "y": 3.33,
+          "z": 402.37
+        },
+        {
+          "ix": 2,
+          "iy": 6,
+          "x": -55.0,
+          "y": 3.33,
+          "z": 404.61
+        },
+        {
+          "ix": 3,
+          "iy": 6,
+          "x": -45.0,
+          "y": 3.33,
+          "z": 406.11
+        },
+        {
+          "ix": 4,
+          "iy": 6,
+          "x": -35.0,
+          "y": 3.33,
+          "z": 408.17
+        },
+        {
+          "ix": 5,
+          "iy": 6,
+          "x": -25.0,
+          "y": 3.33,
+          "z": 410.03
+        },
+        {
+          "ix": 6,
+          "iy": 6,
+          "x": -15.0,
+          "y": 3.33,
+          "z": 411.82
+        },
+        {
+          "ix": 7,
+          "iy": 6,
+          "x": -5.0,
+          "y": 3.33,
+          "z": 413.61
+        },
+        {
+          "ix": 8,
+          "iy": 6,
+          "x": 5.0,
+          "y": 3.33,
+          "z": 415.46
+        },
+        {
+          "ix": 9,
+          "iy": 6,
+          "x": 15.0,
+          "y": 3.33,
+          "z": 417.41
+        },
+        {
+          "ix": 10,
+          "iy": 6,
+          "x": 25.0,
+          "y": 3.33,
+          "z": 419.43
+        },
+        {
+          "ix": 11,
+          "iy": 6,
+          "x": 35.0,
+          "y": 3.33,
+          "z": 421.52
+        },
+        {
+          "ix": 0,
+          "iy": 7,
+          "x": -75.0,
+          "y": 12.22,
+          "z": 401.07
+        },
+        {
+          "ix": 1,
+          "iy": 7,
+          "x": -65.0,
+          "y": 12.22,
+          "z": 403.06
+        },
+        {
+          "ix": 2,
+          "iy": 7,
+          "x": -55.0,
+          "y": 12.22,
+          "z": 405.2
+        },
+        {
+          "ix": 3,
+          "iy": 7,
+          "x": -45.0,
+          "y": 12.22,
+          "z": 406.62
+        },
+        {
+          "ix": 4,
+          "iy": 7,
+          "x": -35.0,
+          "y": 12.22,
+          "z": 408.59
+        },
+        {
+          "ix": 5,
+          "iy": 7,
+          "x": -25.0,
+          "y": 12.22,
+          "z": 410.41
+        },
+        {
+          "ix": 6,
+          "iy": 7,
+          "x": -15.0,
+          "y": 12.22,
+          "z": 412.18
+        },
+        {
+          "ix": 7,
+          "iy": 7,
+          "x": -5.0,
+          "y": 12.22,
+          "z": 413.96
+        },
+        {
+          "ix": 8,
+          "iy": 7,
+          "x": 5.0,
+          "y": 12.22,
+          "z": 415.8
+        },
+        {
+          "ix": 9,
+          "iy": 7,
+          "x": 15.0,
+          "y": 12.22,
+          "z": 417.75
+        },
+        {
+          "ix": 10,
+          "iy": 7,
+          "x": 25.0,
+          "y": 12.22,
+          "z": 419.75
+        },
+        {
+          "ix": 11,
+          "iy": 7,
+          "x": 35.0,
+          "y": 12.22,
+          "z": 421.79
+        },
+        {
+          "ix": 0,
+          "iy": 8,
+          "x": -75.0,
+          "y": 21.11,
+          "z": 401.3
+        },
+        {
+          "ix": 1,
+          "iy": 8,
+          "x": -65.0,
+          "y": 21.11,
+          "z": 403.28
+        },
+        {
+          "ix": 2,
+          "iy": 8,
+          "x": -55.0,
+          "y": 21.11,
+          "z": 405.33
+        },
+        {
+          "ix": 3,
+          "iy": 8,
+          "x": -45.0,
+          "y": 21.11,
+          "z": 406.69
+        },
+        {
+          "ix": 4,
+          "iy": 8,
+          "x": -35.0,
+          "y": 21.11,
+          "z": 408.62
+        },
+        {
+          "ix": 5,
+          "iy": 8,
+          "x": -25.0,
+          "y": 21.11,
+          "z": 410.45
+        },
+        {
+          "ix": 6,
+          "iy": 8,
+          "x": -15.0,
+          "y": 21.11,
+          "z": 412.25
+        },
+        {
+          "ix": 7,
+          "iy": 8,
+          "x": -5.0,
+          "y": 21.11,
+          "z": 414.07
+        },
+        {
+          "ix": 8,
+          "iy": 8,
+          "x": 5.0,
+          "y": 21.11,
+          "z": 415.96
+        },
+        {
+          "ix": 9,
+          "iy": 8,
+          "x": 15.0,
+          "y": 21.11,
+          "z": 417.92
+        },
+        {
+          "ix": 10,
+          "iy": 8,
+          "x": 25.0,
+          "y": 21.11,
+          "z": 419.94
+        },
+        {
+          "ix": 11,
+          "iy": 8,
+          "x": 35.0,
+          "y": 21.11,
+          "z": 421.97
+        },
+        {
+          "ix": 0,
+          "iy": 9,
+          "x": -75.0,
+          "y": 30.0,
+          "z": 401.14
+        },
+        {
+          "ix": 1,
+          "iy": 9,
+          "x": -65.0,
+          "y": 30.0,
+          "z": 403.06
+        },
+        {
+          "ix": 2,
+          "iy": 9,
+          "x": -55.0,
+          "y": 30.0,
+          "z": 405.05
+        },
+        {
+          "ix": 3,
+          "iy": 9,
+          "x": -45.0,
+          "y": 30.0,
+          "z": 406.37
+        },
+        {
+          "ix": 4,
+          "iy": 9,
+          "x": -35.0,
+          "y": 30.0,
+          "z": 408.29
+        },
+        {
+          "ix": 5,
+          "iy": 9,
+          "x": -25.0,
+          "y": 30.0,
+          "z": 410.15
+        },
+        {
+          "ix": 6,
+          "iy": 9,
+          "x": -15.0,
+          "y": 30.0,
+          "z": 412.02
+        },
+        {
+          "ix": 7,
+          "iy": 9,
+          "x": -5.0,
+          "y": 30.0,
+          "z": 413.91
+        },
+        {
+          "ix": 8,
+          "iy": 9,
+          "x": 5.0,
+          "y": 30.0,
+          "z": 415.87
+        },
+        {
+          "ix": 9,
+          "iy": 9,
+          "x": 15.0,
+          "y": 30.0,
+          "z": 417.9
+        },
+        {
+          "ix": 10,
+          "iy": 9,
+          "x": 25.0,
+          "y": 30.0,
+          "z": 419.96
+        },
+        {
+          "ix": 11,
+          "iy": 9,
+          "x": 35.0,
+          "y": 30.0,
+          "z": 422.03
+        }
+      ]
+    }
+  },
+  "roof_planes": [
+    {
+      "id": "roof_west_main",
+      "name": "Pan Ouest-Sud-Ouest (Vue Piscine & Vallée)",
+      "area_m2": 82.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 252.7,
+      "pv_usable_area_m2": 48.0,
+      "pv_peak_kwp_potential": 9.6
+    },
+    {
+      "id": "roof_south_wing",
+      "name": "Croupe Sud-Sud-Est (Aile Sud)",
+      "area_m2": 38.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 162.7,
+      "pv_usable_area_m2": 24.0,
+      "pv_peak_kwp_potential": 4.8
+    },
+    {
+      "id": "roof_east_upper",
+      "name": "Pan Est-Nord-Est (Côté Accès Amont Est)",
+      "area_m2": 68.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 72.7,
+      "pv_usable_area_m2": 30.0,
+      "pv_peak_kwp_potential": 6.0
+    },
+    {
+      "id": "roof_north_hip",
+      "name": "Croupe Nord-Nord-Ouest",
+      "area_m2": 34.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 342.7,
+      "pv_usable_area_m2": 0.0,
+      "pv_peak_kwp_potential": 0.0
+    }
+  ],
+  "thermal_zones": [
+    {
+      "id": "sejour_cuisine",
+      "name": "Séjour & Cuisine Ouverte (Niveau Principal Ouest)",
+      "ha_area": "villa_rdc",
+      "floor_area_m2": 78.0,
+      "volume_m3": 218.0,
+      "level": 0,
+      "ua_w_per_k": 115.0,
+      "thermal_mass_kwh_per_k": 4.2,
+      "solar_aperture_m2": {
+        "252.7": 14.5,
+        "162.7": 5.0,
+        "72.7": 2.5
+      },
+      "hvac_max_kw": 6.5,
+      "target_temp_c": 20.5,
+      "ha_temp_entity": "sensor.sejour_temperature",
+      "ha_humidity_entity": "sensor.sejour_humidity",
+      "ha_cover_entity": "cover.volets_terrasse_ouest",
+      "calorific_rc": {
+        "u_walls_area_wk": 64.0,
+        "u_windows_area_wk": 38.0,
+        "ach_h": 0.35,
+        "c_air_kwh_k": 0.074,
+        "c_structure_kwh_k": 4.2,
+        "emitter": "Daikin ARXF71A5V1B9 (Mono-split 7,1 kW) + Cheminée/Insert",
+        "daikin_share": 0.64
+      }
+    },
+    {
+      "id": "suite_parentale",
+      "name": "Suite Parentale & Dressing (Aile Sud-Ouest)",
+      "ha_area": "villa_rdc",
+      "floor_area_m2": 36.0,
+      "volume_m3": 97.0,
+      "level": 0,
+      "ua_w_per_k": 58.0,
+      "thermal_mass_kwh_per_k": 2.1,
+      "solar_aperture_m2": {
+        "252.7": 5.5,
+        "162.7": 4.0
+      },
+      "hvac_max_kw": 3.0,
+      "target_temp_c": 19.5,
+      "ha_temp_entity": "sensor.suite_parentale_temperature",
+      "ha_humidity_entity": "sensor.suite_parentale_humidity",
+      "ha_cover_entity": "cover.volets_suite_sud",
+      "calorific_rc": {
+        "u_walls_area_wk": 34.0,
+        "u_windows_area_wk": 16.0,
+        "ach_h": 0.3,
+        "c_air_kwh_k": 0.033,
+        "c_structure_kwh_k": 2.1,
+        "emitter": "Daikin 2AMXF40B2V1B (Bi-split sortie 1 — 2,0 kW)",
+        "daikin_share": 0.18
+      }
+    },
+    {
+      "id": "chambres_etage",
+      "name": "Chambres & Bureau Étage (Tour Est / R+1)",
+      "ha_area": "villa_etage",
+      "floor_area_m2": 64.0,
+      "volume_m3": 166.0,
+      "level": 1,
+      "ua_w_per_k": 96.0,
+      "thermal_mass_kwh_per_k": 2.8,
+      "solar_aperture_m2": {
+        "252.7": 5.0,
+        "72.7": 6.0,
+        "342.7": 2.0
+      },
+      "hvac_max_kw": 4.5,
+      "target_temp_c": 19.0,
+      "ha_temp_entity": "sensor.etage_temperature",
+      "ha_humidity_entity": "sensor.etage_humidity",
+      "ha_cover_entity": "cover.volets_etage",
+      "calorific_rc": {
+        "u_walls_area_wk": 56.0,
+        "u_windows_area_wk": 26.0,
+        "ach_h": 0.35,
+        "c_air_kwh_k": 0.056,
+        "c_structure_kwh_k": 2.8,
+        "emitter": "Daikin 2AMXF40B2V1B (Bi-split sortie 2 — 2,0 kW) + appoint ARXF71",
+        "daikin_share": 0.18
+      }
+    },
+    {
+      "id": "rez_de_jardin_tech",
+      "name": "Cave Semi-Enterrée (120 m² / 288 m³ — Tampon Puits Canadien)",
+      "ha_area": "villa_rdj",
+      "floor_area_m2": 90.0,
+      "volume_m3": 213.0,
+      "level": -1,
+      "ua_w_per_k": 62.0,
+      "thermal_mass_kwh_per_k": 5.4,
+      "solar_aperture_m2": {
+        "252.7": 3.0
+      },
+      "hvac_max_kw": 2.0,
+      "target_temp_c": 15.5,
+      "ha_temp_entity": "sensor.rdj_temperature",
+      "ha_humidity_entity": "sensor.rdj_humidity",
+      "ha_cover_entity": null,
+      "calorific_rc": {
+        "u_walls_area_wk": 48.0,
+        "u_windows_area_wk": 4.0,
+        "ach_h": 0.2,
+        "c_air_kwh_k": 0.072,
+        "c_structure_kwh_k": 6.8,
+        "emitter": "Passif semi-enterré contre roche/terre (Tampon Puits Canadien 90 m²)",
+        "daikin_share": 0.0
+      }
+    },
+    {
+      "id": "atelier_30m2",
+      "name": "Atelier Isolé & Parc Impression 3D (30 m² / 75 m³ — HEXA Pro R290)",
+      "ha_area": "dependance_sud",
+      "floor_area_m2": 30.0,
+      "volume_m3": 75.0,
+      "level": -1,
+      "ua_w_per_k": 54.0,
+      "thermal_mass_kwh_per_k": 1.4,
+      "solar_aperture_m2": {
+        "162.7": 2.8,
+        "252.7": 1.8
+      },
+      "hvac_max_kw": 1.5,
+      "target_temp_c": 18.0,
+      "ha_temp_entity": "sensor.env_atelier_temperature",
+      "ha_humidity_entity": "sensor.env_atelier_humidity",
+      "ha_cover_entity": null,
+      "calorific_rc": {
+        "u_walls_area_wk": 32.0,
+        "u_windows_area_wk": 5.5,
+        "ach_h": 0.25,
+        "c_air_kwh_k": 0.0251,
+        "c_structure_kwh_k": 2.45,
+        "emitter": "HEXAFRESH HEXA Pro R290 (+413 W DRY circuit fermé / -804 W COLD puits canadien)",
+        "daikin_share": 0.0
+      }
+    }
+  ],
+  "pool": {
+    "name": "Piscine Ouest & Pool House",
+    "length_m": 11.97,
+    "width_m": 6.0,
+    "area_m2": 71.8,
+    "avg_depth_m": 1.55,
+    "volume_m3": 111.4,
+    "deck_area_m2": 158.0,
+    "filtration_pump_kw": 1.1,
+    "heat_pump_kw_thermal": 14.0,
+    "heat_pump_cop_nominal": 5.2,
+    "has_shutter_cover": true,
+    "ha_entities": {
+      "water_temp": "sensor.piscine_temperature_eau",
+      "ph": "sensor.piscine_ph",
+      "orp_mv": "sensor.piscine_redox_orp",
+      "filtration_switch": "switch.piscine_pompe_filtration",
+      "cover_entity": "cover.piscine_volet_immerge",
+      "pac_switch": "switch.piscine_pac"
+    }
+  },
+  "irrigation_zones": [
+    {
+      "id": "restanques_oliveraie_ouest",
+      "name": "Restanques & Oliveraie Ouest (Pente 412 m → 390 m)",
+      "area_m2": 2450.0,
+      "crop_kc": 0.55,
+      "drip_flow_lph": 1200,
+      "ha_valve_entity": "switch.arrosage_restanques_oliviers"
+    },
+    {
+      "id": "jardin_sud_accueil",
+      "name": "Jardin Méditerranéen Sud & Allée Parking",
+      "area_m2": 920.0,
+      "crop_kc": 0.65,
+      "drip_flow_lph": 750,
+      "ha_valve_entity": "switch.arrosage_jardin_sud"
+    },
+    {
+      "id": "massifs_piscine_est",
+      "name": "Haies Piscine & Terrasse Est (Accès Amont Est)",
+      "area_m2": 380.0,
+      "crop_kc": 0.75,
+      "drip_flow_lph": 480,
+      "ha_valve_entity": "switch.arrosage_massifs_piscine"
+    }
+  ],
+  "hvac_equipment": {
+    "daikin_monosplit_1": {
+      "model": "Daikin ARXF71A5V1B9",
+      "cooling_kw": 7.1,
+      "ports_used": "1/1",
+      "condensate_alert": "Dévier du saut-de-loup atelier vers PVC Ø32"
+    },
+    "daikin_bisplit_2": {
+      "model": "Daikin 2AMXF40B2V1B",
+      "cooling_kw": 4.0,
+      "ports_used": "2/2"
+    },
+    "outdoor_unit_3": {
+      "status": "Plaque constructeur au-dessus cour anglaise à relever (Étape 6 feuille de route)"
+    },
+    "atelier_bimodal": {
+      "model": "HEXAFRESH HEXA Pro HXF23-PRO(CHP)",
+      "refrigerant": "R290a (65g)",
+      "dry_heat_w": 413.0,
+      "cold_canadian_well_w": -804.0
+    }
+  },
+  "energy_microgrids": {
+    "edf_tempo_tariffs_2026_eur_kwh": {
+      "BLUE": {
+        "hp": 0.1654,
+        "hc": 0.1325,
+        "days_per_year": 300
+      },
+      "WHITE": {
+        "hp": 0.1921,
+        "hc": 0.1536,
+        "days_per_year": 43
+      },
+      "RED": {
+        "hp": 0.7295,
+        "hc": 0.1615,
+        "days_per_year": 22
+      }
+    },
+    "primary_ecoflow_stream_5000": {
+      "location": "Local enterré ventilé près voitures (T > 10-12 °C, socle surélevé 5-10 cm)",
+      "battery_wh": 5024,
+      "usable_kwh": 4.5,
+      "chemistry": "LiFePO4 (10 000 cycles, IP65, auto-chauffage < 10 °C)",
+      "mppt_channels": 4,
+      "mppt_max_v_dc": 60.0,
+      "mppt_max_w_each": 1250.0,
+      "pv_installed_kwp": 2.0,
+      "pv_expandable_kwp": 5.0,
+      "pv_tilt_deg": 60.0,
+      "pv_azimuth_deg": 225.0,
+      "annual_yield_kwh_2kwp": 2450.0,
+      "grid_plug_limit_w": 800.0,
+      "offgrid_backup_port_w": 3000.0,
+      "offgrid_peak_w": 3500.0,
+      "smart_meter": "Dual CT triphasé (6 pinces ampèremétriques)",
+      "secondary_switchboard": {
+        "transfer_switch": "Hager SFT240 (40A 2P I-0-II : Pos I EcoFlow 3000W / Pos II V2L Outlander 1500W)",
+        "v2l_inlet": "Socle mural mâle CEE P17 16A IP44 extérieur",
+        "rcd": "Interrupteur différentiel 40A 30mA Type A",
+        "ve_router": "Shelly Pro 1PM + Contacteur 25A 2F (paliers 6A=1380W, 8A=1840W, 10A=2300W)",
+        "buffer_48v_charger": "Mean Well NPB-750-48 CC/CV (48.0 V / 15.7 A ~750 W DC) -> Fusible gPV 20A -> Diode MC4 30A -> Inverseur DC 32A -> MPPT n°4"
+      },
+      "economic_roi": {
+        "capex_electrical_eur": 2642.0,
+        "capex_total_with_fuel_eur": 2726.0,
+        "annual_savings_eur": 504.06,
+        "payback_years": 5.24,
+        "net_gain_10y_eur": 2398.63
+      }
+    },
+    "ev_and_long_outage_backup": {
+      "vehicle": "Mitsubishi Outlander PHEV (Atkinson 2.4L + S-AWC)",
+      "battery_nominal_kwh_study": 18.0,
+      "battery_nominal_kwh_my19_spec": 13.8,
+      "usable_ev_kwh": 14.0,
+      "v2l_power_w": 1500.0,
+      "fuel_reserve_sp98_liters": 60.0,
+      "fuel_containers": "3x jerricans acier UN 20 L + stabilisant (rotation 6-12 mois)",
+      "kwh_elec_per_liter_atkinson_batch": 2.4,
+      "fuel_convertible_kwh": 144.18,
+      "total_mobilizable_zero_sun_kwh": 162.68,
+      "vital_loads_kwh_per_day": 2.5,
+      "autonomy_days_critical_batch": 65.1,
+      "autonomy_days_critical_v2l_24_7_trap": 25.4,
+      "safety_interlocks": [
+        "CO_MORTAL_HAZARD: Véhicule obligatoirement stationné DEHORS à l air libre en mode V2L/READY",
+        "ANTI_LOOP: Couper disjoncteur 16A Borne VE avant tout usage V2L ou chargeur tampon 48V",
+        "NO_AC_BACKFEED: Interdiction absolue de relier cordon secteur EcoFlow à la prise V2L 230V",
+        "MPPT_60V_CEILING: Câblage panneaux strictement en parallèle (Voc +10% froid < 60 V DC) et Soft-Start commutateur DC avant AC Mean Well"
+      ]
+    },
+    "secondary_cave_atelier_24v": {
+      "inverter": "ECO-WORTHY 3000W 24V Hybride (MPPT 60A, idle 42W, eff 86%)",
+      "battery": "2x PowerBattery PM/355/130 Plomb 12V en série (24V, C20=105Ah, 1.26 kWh utiles à DoD 50%, équilibreur actif 24V)",
+      "setpoints_v": {
+        "back_to_grid": 24.1,
+        "back_to_battery": 27.0,
+        "absorption": 28.8,
+        "float": 27.4
+      },
+      "loads_w": {
+        "hexa_pro_dry": 310.0,
+        "fan": 35.0,
+        "dc_bus_draw": 446.0
+      }
+    },
+    "tertiary_cistern_c4_3phase_pv": {
+      "planned_kwp": 3.0,
+      "topology": "6x 500 Wp (ou 7x 430 Wp) sur toit/talus citerne 40 m³ + 3 micro-onduleurs doubles équilibrés (1 000 W / phase)"
+    }
+  },
+  "water_and_agroecology": {
+    "rainwater_cistern": {
+      "capacity_m3": 40.0,
+      "position": "En surplomb (irrigation gravitaire PE Ø25 mm + surpresseur secouru sur ligne vitale EcoFlow)",
+      "potable_filtration_lowtech": "Filtre à gravité Doulton / British Berkefeld certifié NSF"
+    },
+    "ecological_pond": {
+      "area_m2": 4.5,
+      "liner": "EPDM Firestone 1.02 mm (3 paliers : 0-15, 30-40, fosse hors-gel 70-80 cm)"
+    },
+    "chantiers_2026_2031": [
+      {
+        "id": "C1",
+        "name": "Noue voirie 58 m² (enrochement, bâchage anti-Arundo donax, phytoremédiation — zéro comestible)"
+      },
+      {
+        "id": "C2",
+        "name": "Potager mi-ombre & Pergola bambou (vigne Fragola Nera + bacs surélevés)"
+      },
+      {
+        "id": "C3",
+        "name": "Restanque ensoleillée (vignes table < 1,20 m zéro ombre PV + Josta/cassis/framboisiers/mûriers)"
+      },
+      {
+        "id": "C4",
+        "name": "Cascade sous citerne 40 m³ : Solaire 3 kWc triphasé + Potager été plein soleil + Mare EPDM"
+      },
+      {
+        "id": "C5",
+        "name": "Forêt comestible sous chênes, silos à feuilles, biochar hors été, OLD élagage 2 m & Champignonnière"
+      },
+      {
+        "id": "C6",
+        "name": "Verger résilient zéro-bêchage (figuier, cerisier, abricotier, pommier, poirier, amandier tardif, grenadier, kaki) & Serre 9-18 m²"
+      }
+    ],
+    "myciculture": {
+      "shiitake": "Bûches chêne frais coupé reposé 2-3 sem, scellage cire abeille pure (zéro argile), horizontal sur pierres derrière citerne 40 m³",
+      "pleurote_jaune": "Pleurotus citrinopileatus (20 chevilles sur paille pasteurisée en seau 5-10 L, incubation chauffée 20-24 °C hors cave froide)",
+      "cepe_des_pins": "Boletus pinophilus (inoculation mars-avril 2027 sous grand pin côté pelouse, terreau acide)",
+      "strophaire": "Stropharia rugosoannulata (lasagne BRF feuillus 4 m² sous chênes)"
+    }
+  },
+  "electricity_production": {
+    "grid_topology": "Triphasé 400V / 230V + Compteur Linky (somme algébrique vectorielle L1+L2+L3)",
+    "generators": [
+      {
+        "id": "pv_ecoflow_stream_sw60",
+        "name": "Champ Solaire Principal EcoFlow (4×500 Wp — 60° Sud-Ouest)",
+        "installed_kwp": 2.0,
+        "expandable_kwp": 5.0,
+        "tilt_deg": 60.0,
+        "azimuth_deg": 225.0,
+        "system_efficiency": 0.88,
+        "shading_factor": 0.97,
+        "target_bus": "EcoFlow STREAM 5000 (4 MPPT < 60 V)",
+        "phase_injection": "L1 (bridé 800 W prise / 3 000 W coffret secours)"
+      },
+      {
+        "id": "pv_atelier_ecoworthy_ground",
+        "name": "Champ Solaire Atelier Au Sol (4 panneaux — Sud-Sud-Ouest, ombrage olivier)",
+        "installed_kwp": 1.6,
+        "expandable_kwp": 2.4,
+        "tilt_deg": 35.0,
+        "azimuth_deg": 205.0,
+        "system_efficiency": 0.84,
+        "shading_factor": 0.82,
+        "target_bus": "Onduleur Hybride ECO-WORTHY 3000W 24V (MPPT 60A)",
+        "phase_injection": "Îloté Atelier 30 m² (HEXA Pro + Brassage)"
+      },
+      {
+        "id": "pv_citerne_c4_triphase",
+        "name": "Champ Chantier C4 Toit/Talus Citerne 40 m³ (6×500 Wp — Micro-onduleurs 3~)",
+        "installed_kwp": 3.0,
+        "expandable_kwp": 3.0,
+        "tilt_deg": 30.0,
+        "azimuth_deg": 200.0,
+        "system_efficiency": 0.87,
+        "shading_factor": 0.98,
+        "target_bus": "3× Micro-onduleurs doubles équilibrés (1 000 W / phase)",
+        "phase_injection": "L1 + L2 + L3 équilibré",
+        "active_by_default": false
+      }
+    ]
+  },
+  "dhw_ecs": {
+    "name": "Ballon Eau Chaude Sanitaire (ECS 200 L — Stockage Calorifique)",
+    "volume_liters": 200.0,
+    "power_electric_kw": 2.2,
+    "target_temp_c": 55.0,
+    "legionella_min_c": 50.0,
+    "cold_inlet_temp_c": 13.5,
+    "standing_loss_w_per_k": 1.45,
+    "thermal_capacity_kwh": 9.65
+  },
+  "water_consumption_model": {
+    "occupants_default": 3,
+    "domestic_profiles_l_per_person_day": {
+      "showers_hygiene_ecs": 45.0,
+      "drinking_cooking_doulton_nsf": 6.0,
+      "wc_flushing": 28.0,
+      "washing_machine_dishwasher_hc": 21.0
+    },
+    "rainwater_cistern_40m3": {
+      "capacity_liters": 40000.0,
+      "roof_catchment_area_m2": 200.0,
+      "runoff_efficiency": 0.85,
+      "booster_pump_w": 650.0,
+      "booster_daily_kwh": 0.4,
+      "uses_fed_by_cistern": [
+        "Irrigation gravitaire Chantiers C2, C3, C4, C5, C6 (PE Ø25 mm)",
+        "Appoint mare écologique EPDM (3–6 m²)",
+        "Appoint WC / lavage extérieur (surpresseur secouru EcoFlow)"
+      ]
+    },
+    "condensate_recovery": {
+      "hexa_pro_dry_l_per_h": 0.15,
+      "daikin_defrost_winter_l_per_day": 6.5
+    }
+  },
+  "electricity_cistern": {
+    "name": "Citerne d'Électricité Unifiée Berre-les-Alpes",
+    "total_electrical_usable_kwh": 163.94,
+    "total_with_thermal_ecs_kwh": 173.59,
+    "tiers": [
+      {
+        "tier": 1,
+        "id": "ecoflow_stream_5000_lfp",
+        "name": "Étage 1 — Batterie Maison EcoFlow STREAM 5000 (LiFePO4)",
+        "gross_kwh": 5.024,
+        "usable_kwh": 4.5,
+        "max_charge_w": 2500,
+        "max_discharge_grid_w": 800,
+        "max_discharge_offgrid_w": 3000,
+        "role": "Lissage quotidien triphasé Linky, effacement HP Rouge Tempo & secours instantané circuits vitaux"
+      },
+      {
+        "tier": 2,
+        "id": "ecoworthy_atelier_24v_pb",
+        "name": "Étage 2 — Parc Atelier 24 V (2× PowerBattery 130 Ah Plomb C20)",
+        "gross_kwh": 2.52,
+        "usable_kwh": 1.26,
+        "max_charge_w": 1440,
+        "max_discharge_offgrid_w": 1200,
+        "role": "Tampon diurne (DoD max 50 % = 24,1 V) dédié à HEXA Pro R290 + Brassage & Métrologie Cave"
+      },
+      {
+        "tier": 3,
+        "id": "outlander_phev_traction",
+        "name": "Étage 3 — Batterie Mobile Mitsubishi Outlander PHEV (V2L / Tampon 48 V)",
+        "gross_kwh": 18.0,
+        "usable_kwh": 14.0,
+        "max_charge_w": 3680,
+        "max_discharge_v2l_w": 1500,
+        "max_discharge_mppt4_buffer_w": 750,
+        "role": "Puits d absorption des surplus PV via Shelly Pro 1PM (6A/8A/10A) & transfert nocturne/secours via Mean Well 48 V"
+      },
+      {
+        "tier": 4,
+        "id": "sp98_atkinson_strategic",
+        "name": "Étage 4 — Réserve Stratégique 60 L SP98 (Cycle Atkinson 2,4 L Batch)",
+        "gross_kwh_thermal": 534.0,
+        "usable_kwh": 144.18,
+        "conversion_efficiency": 0.27,
+        "max_discharge_mppt4_buffer_w": 750,
+        "role": "Micro-cogénération électrique par sessions Batch de 5h30 (65 jours d autonomie vitale à 0 soleil)"
+      }
+    ]
+  }
+}
