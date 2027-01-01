@@ -34,7 +34,7 @@ def main() -> None:
     # 2. HACS layout verification
     assert (ROOT / "hacs.json").exists(), "Missing root hacs.json"
     manifest = json.loads((ROOT / "custom_components" / "berre_digital_twin" / "manifest.json").read_text())
-    assert manifest["domain"] == "berre_digital_twin" and manifest["version"] == "4.0.0"
+    assert manifest["domain"] == "berre_digital_twin" and manifest["version"] == "4.1.0"
 
     # 3. Physics & Psychrometric verification
     p_ext = psychrometrics_magnus_tetens(10.8, 81.0)

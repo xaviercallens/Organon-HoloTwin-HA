@@ -1,4 +1,4 @@
-"""Berre-les-Alpes Digital Twin custom integration for Home Assistant."""
+"""Digital Twin custom integration v4.1.0 for Home Assistant."""
 
 from __future__ import annotations
 
@@ -10,7 +10,9 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 
 from .const import DOMAIN, PLATFORMS, SERVICE_SIMULATE_SCENARIO
 from .coordinator import BerreTwinCoordinator
+from .seasonal_core import run_annual_4seasons_simulation
 
+SERVICE_SIMULATE_YEAR = "simulate_year"
 
 SERVICE_SCHEMA = vol.Schema(
     {
@@ -21,9 +23,29 @@ SERVICE_SCHEMA = vol.Schema(
     }
 )
 
+SERVICE_YEAR_SCHEMA = vol.Schema(
+    {
+        vol.Optional("heated_area_m2"): vol.Coerce(float),
+        vol.Optional("ubat_w_m2_k"): vol.Coerce(float),
+        vol.Optional("heating_setpoint_c"): vol.Coerce(float),
+        vol.Optional("occupants"): vol.Coerce(int),
+        vol.Optional("ecoflow_pv_kwp"): vol.Coerce(float),
+        vol.Optional("citerne_c4_pv_kwp"): vol.Coerce(float),
+        vol.Optional("ev_daily_km"): vol.Coerce(float),
+        vol.Optional("cistern_capacity_m3"): vol.Coerce(float),
+        vol.Optional("annual_rain_factor"): vol.Coerce(float),
+        vol.Optional("mulching_drip_efficiency"): vol.Coerce(float),
+        vol.Optional("potager_m2"): vol.Coerce(float),
+        vol.Optional("greenhouse_m2"): vol.Coerce(float),
+        vol.Optional("orchard_trees_count"): vol.Coerce(int),
+        vol.Optional("olive_trees_count"): vol.Coerce(int),
+        vol.Optional("agro_maturity_year"): vol.Coerce(int),
+    }
+)
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Berre-les-Alpes Digital Twin from a config entry."""
+    """Set up Digital Twin from a config entry."""
     coordinator = BerreTwinCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
 
@@ -54,6 +76,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             supports_response=SupportsResponse.OPTIONAL,
         )
 
+    if not hass.services.has_service(DOMAIN, SERVICE_SIMULATE_YEAR):
+
+        async def _handle_simulate_year(call: ServiceCall) -> ServiceResponse:
+            result: dict[str, Any] = await hass.async_add_executor_job(
+                run_annual_4seasons_simulation, dict(call.data)
+            )
+            hass.bus.async_fire(f"{DOMAIN}_annual_simulation_completed", result["annual_kpis"])
+            return result
+
+        hass.services.async_register(
+            DOMAIN,
+            SERVICE_SIMULATE_YEAR,
+            _handle_simulate_year,
+            schema=SERVICE_YEAR_SCHEMA,
+            supports_response=SupportsResponse.OPTIONAL,
+        )
+
     return True
 
 
@@ -68,4 +107,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.data[DOMAIN].pop(entry.entry_id, None)
         if not hass.data[DOMAIN]:
             hass.services.async_remove(DOMAIN, SERVICE_SIMULATE_SCENARIO)
+            hass.services.async_remove(DOMAIN, SERVICE_SIMULATE_YEAR)
     return unload_ok
