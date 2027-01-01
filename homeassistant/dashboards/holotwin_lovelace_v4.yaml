@@ -1,0 +1,82 @@
+# ==============================================================================
+# Tableau de bord Lovelace v3.0 — Jumeau Numérique Berre-les-Alpes (Parcelle AK 5)
+# Couvre les 5 piliers :
+#   1. Vue 3D Temps Réel (Cockpit WebGL)
+#   2. Production d'Électricité Triphasée & Citerne d'Électricité (163,9 kWh)
+#   3. Chauffage Daikin/HEXA Pro & Modèle Calorifique Multi-Nœuds RC
+#   4. Consommation d'Eau (Foyer, Chantiers C2–C6, Piscine) & Citerne Pluviale 40 m³
+# ==============================================================================
+title: Villa Berre-les-Alpes 3D v3
+views:
+  - title: Cockpit Jumeau 3D
+    path: jumeau-3d
+    icon: mdi:cube-scan
+    type: sidebar
+    cards:
+      - type: webpage
+        title: "Cockpit 3D Temps Réel — Parcelle AK 5 (4 290 m² • Alt. 414,6 m)"
+        url: "http://127.0.0.1:8765"
+        aspect_ratio: "16:10"
+
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: entities
+            title: "⚡ Production d'Électricité & Linky Triphasé"
+            entities:
+              - entity: sensor.villa_berre_les_alpes_ak_5_production_solaire_active_totale
+              - entity: sensor.villa_berre_les_alpes_ak_5_production_ecoflow_60deg_sud_ouest
+              - entity: sensor.villa_berre_les_alpes_ak_5_production_solaire_atelier_24_v
+              - entity: sensor.villa_berre_les_alpes_ak_5_soutirage_net_linky_triphase_l1_l2_l3
+              - entity: sensor.villa_berre_les_alpes_ak_5_palier_routeur_ve_outlander_recommande
+              - entity: binary_sensor.villa_berre_les_alpes_ak_5_consigne_routeur_ve_shelly_pro_1pm
+
+          - type: entities
+            title: "🔋 Citerne d'Électricité (163,9 kWh — 5 Étages)"
+            entities:
+              - entity: sensor.villa_berre_les_alpes_ak_5_citerne_d_electricite_reserve_totale_disponible
+              - entity: sensor.villa_berre_les_alpes_ak_5_citerne_d_electricite_batteries_pures_ecoflow_24v_phev
+              - entity: sensor.villa_berre_les_alpes_ak_5_citerne_d_electricite_taux_de_remplissage
+              - entity: sensor.villa_berre_les_alpes_ak_5_citerne_d_electricite_flux_net_charge_decharge
+              - entity: sensor.villa_berre_les_alpes_ak_5_etat_de_charge_parc_24_v_plomb_atelier
+              - entity: sensor.villa_berre_les_alpes_ak_5_autonomie_secours_vitale_mode_batch_48v_60_l_sp98
+
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: entities
+            title: "🔥 Chauffage & Modèle Calorifique RC"
+            entities:
+              - entity: number.villa_berre_les_alpes_ak_5_consigne_thermique_sejour
+              - entity: sensor.villa_berre_les_alpes_ak_5_chauffage_calorifique_actif_daikin_hexa_pro
+              - entity: sensor.villa_berre_les_alpes_ak_5_apports_calorifiques_solaires_passifs_vitrages
+              - entity: sensor.villa_berre_les_alpes_ak_5_deperditions_calorifiques_enveloppe_rc
+              - entity: sensor.villa_berre_les_alpes_ak_5_stockage_calorifique_ballon_ecs_200_l
+              - entity: sensor.villa_berre_les_alpes_ak_5_cop_pompe_a_chaleur_daikin
+              - entity: sensor.villa_berre_les_alpes_ak_5_puissance_electrique_chauffage_pac
+
+          - type: entities
+            title: "💧 Consommation d'Eau & Citerne Pluviale 40 m³"
+            entities:
+              - entity: sensor.villa_berre_les_alpes_ak_5_citerne_pluviale_40_m3_volume_disponible
+              - entity: sensor.villa_berre_les_alpes_ak_5_citerne_pluviale_40_m3_autonomie
+              - entity: sensor.villa_berre_les_alpes_ak_5_consommation_totale_eau_propriete
+              - entity: sensor.villa_berre_les_alpes_ak_5_consommation_eau_reseau_public
+              - entity: sensor.villa_berre_les_alpes_ak_5_prelevement_eau_de_pluie_citerne_40_m3
+              - entity: sensor.villa_berre_les_alpes_ak_5_evaporation_piscine_estimee
+              - entity: sensor.villa_berre_les_alpes_ak_5_duree_filtration_piscine_cible_12x6_m
+
+      - type: entities
+        title: "🌡️ Prévisions Thermiques +1h par Nœud RC & Psychrométrie Cave/Atelier"
+        entities:
+          - entity: sensor.villa_berre_les_alpes_ak_5_temperature_prevue_1h_sejour_cuisine_ouverte
+          - entity: sensor.villa_berre_les_alpes_ak_5_temperature_prevue_1h_suite_parentale_dressing
+          - entity: sensor.villa_berre_les_alpes_ak_5_temperature_prevue_1h_chambres_bureau_etage
+          - entity: sensor.villa_berre_les_alpes_ak_5_temperature_prevue_1h_cave_semi_enterree
+          - entity: sensor.villa_berre_les_alpes_ak_5_temperature_prevue_1h_atelier_isole_labs_3d_rf
+          - entity: sensor.villa_berre_les_alpes_ak_5_humidite_absolue_atelier_magnus_tetens
+          - entity: sensor.villa_berre_les_alpes_ak_5_point_de_rosee_atelier
+          - entity: binary_sensor.villa_berre_les_alpes_ak_5_ventilation_differentielle_cave_autorisee
+          - entity: binary_sensor.villa_berre_les_alpes_ak_5_risque_humidite_filaments_3d_outillage_65_hr

@@ -1,0 +1,3145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOLO-TWIN v4.0 // BERRE-LES-ALPES (06390) — Jumeau Numérique 4 Saisons</title>
+  <style>
+    :root {
+      --bg: #040811;
+      --hud: rgba(7, 15, 28, 0.86);
+      --hud-strong: rgba(8, 18, 34, 0.95);
+      --card: rgba(13, 27, 48, 0.72);
+      --cyan: #00f0ff;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --lime: #84cc16;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+      --border: rgba(0, 240, 255, 0.24);
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text: #e2f1ff;
+      --muted: #7dd3fc;
+      --dim: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #0a192f 0%, #040811 100%);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    #canvas-container { position: absolute; inset: 0; z-index: 1; }
+
+    /* Futuristic scanline subtle overlay */
+    .scanlines {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background: repeating-linear-gradient(0deg, rgba(0,240,255,0.015) 0px, rgba(0,240,255,0.015) 1px, transparent 1px, transparent 4px);
+    }
+
+    /* TOP FUTURISTIC COMMAND HEADER */
+    .top-bar {
+      position: absolute; top: 10px; left: 12px; right: 12px; height: 54px;
+      background: var(--hud); backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; z-index: 20;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.14);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; color: #fff; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    .view-modes { display: flex; gap: 6px; align-items: center; }
+    .holo-btn {
+      background: rgba(14, 32, 56, 0.8); color: #bae6fd;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      padding: 7px 11px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+      cursor: pointer; border-radius: 4px; transition: all 0.16s ease;
+      text-transform: uppercase;
+    }
+    .holo-btn:hover { border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(0,240,255,0.28); }
+    .holo-btn.active {
+      background: linear-gradient(135deg, rgba(0,240,255,0.26), rgba(16,185,129,0.22));
+      border-color: var(--cyan); color: #fff; box-shadow: 0 0 16px rgba(0,240,255,0.35);
+    }
+    .holo-btn.warn-btn {
+      border-color: rgba(245, 158, 11, 0.55); color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .holo-btn.warn-btn.active {
+      background: rgba(245, 158, 11, 0.32); border-color: var(--amber); color: #fff;
+    }
+
+    /* LEFT TELEMETRY & REAL-TIME CONTROLS */
+    .left-dock {
+      position: absolute; top: 74px; left: 12px; width: 325px;
+      max-height: calc(100vh - 86px); overflow-y: auto;
+      background: var(--hud); backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+      padding: 13px; z-index: 15;
+    }
+    /* RIGHT 4-SEASON SIMULATION & ANALYTICS DOCK */
+    .right-dock {
+      position: absolute; top: 74px; right: 12px; width: 475px;
+      max-height: calc(100vh - 86px); overflow-y: auto;
+      background: var(--hud); backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      padding: 14px; z-index: 15;
+    }
+
+    /* HYPOTHESES SLIDE-OVER DRAWER */
+    .hyp-drawer {
+      position: absolute; top: 74px; left: 347px; width: 370px;
+      max-height: calc(100vh - 86px); overflow-y: auto;
+      background: var(--hud-strong); backdrop-filter: blur(20px);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 8px; padding: 14px; z-index: 25;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      display: none;
+    }
+    .hyp-drawer.open { display: block; }
+
+    /* ARCHITECTURAL PLANS & SATELLITE MODAL OVERLAY */
+    .plans-modal {
+      position: absolute; top: 74px; left: 347px; right: 497px; bottom: 14px;
+      background: var(--hud-strong); backdrop-filter: blur(18px);
+      border: 1px solid var(--cyan); border-radius: 10px;
+      padding: 14px; z-index: 22; display: none; flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.2);
+    }
+    .plans-modal.open { display: flex; }
+    .plan-img-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; background: #050d1a; border: 1px solid var(--border-soft);
+      border-radius: 8px; margin-top: 10px; position: relative;
+    }
+    .plan-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    .sec-hdr {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--cyan); margin: 10px 0 7px; display: flex; justify-content: space-between;
+      border-bottom: 1px solid rgba(0,240,255,0.16); padding-bottom: 3px;
+    }
+    .sec-hdr:first-child { margin-top: 0; }
+
+    /* RADIAL GAUGES ROW */
+    .rings-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .ring-card {
+      background: var(--card); border: 1px solid var(--border-soft);
+      border-radius: 8px; padding: 7px 4px; text-align: center;
+    }
+    .ring-card svg { width: 58px; height: 58px; display: block; margin: 0 auto 3px; }
+    .ring-lbl { font-size: 9.5px; color: var(--dim); line-height: 1.2; }
+    .ring-sub { font-size: 10px; font-weight: 700; color: #fff; margin-top: 2px; font-family: monospace; }
+
+    .ctrl { margin-bottom: 7px; }
+    .ctrl label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 2px; }
+    .ctrl label strong { color: var(--cyan); font-family: monospace; }
+    .ctrl input[type=range] { width: 100%; accent-color: var(--cyan); height: 4px; cursor: pointer; }
+    .tog { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin: 5px 0; color: #cbd5e1; }
+
+    .season-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+    .stab {
+      background: rgba(15, 30, 52, 0.85); border: 1px solid var(--border-soft);
+      color: #cbd5e1; padding: 7px 5px; font-size: 10.8px; font-weight: 700;
+      border-radius: 6px; cursor: pointer; text-align: center;
+    }
+    .stab.active {
+      border-color: var(--cyan); color: #fff;
+      background: linear-gradient(180deg, rgba(0,240,255,0.22), rgba(15,30,52,0.9));
+    }
+    .spane { display: none; }
+    .spane.active { display: block; }
+
+    .card-box {
+      background: var(--card); border: 1px solid var(--border-soft);
+      border-radius: 8px; padding: 9px 10px; margin-bottom: 8px;
+    }
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .kpi-mini {
+      background: rgba(7, 15, 30, 0.78); border: 1px solid var(--border-soft);
+      border-radius: 6px; padding: 7px 8px;
+    }
+    .kpi-mini .kl { font-size: 9.5px; color: var(--dim); text-transform: uppercase; }
+    .kpi-mini .kv { font-size: 14px; font-weight: 800; margin-top: 2px; font-family: monospace; }
+
+    .bar-track {
+      width: 100%; height: 8px; background: rgba(4,10,20,0.92);
+      border-radius: 99px; overflow: hidden; margin: 3px 0 5px;
+      border: 1px solid rgba(0,240,255,0.14);
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    table.cyber { width: 100%; border-collapse: collapse; font-size: 10.8px; }
+    table.cyber th {
+      color: var(--muted); font-size: 9.5px; text-transform: uppercase;
+      padding: 4px; border-bottom: 1px solid rgba(0,240,255,0.2); text-align: left;
+    }
+    table.cyber td { padding: 4.5px 4px; border-bottom: 1px solid rgba(148,163,184,0.1); }
+    table.cyber .num { text-align: right; font-family: monospace; }
+
+    .bottom-pill {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: var(--hud); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 16px; font-size: 10.5px; color: var(--muted);
+      z-index: 12; font-family: monospace; pointer-events: none; white-space: nowrap;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,240,255,0.3); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="scanlines"></div>
+
+  <!-- TOP FUTURISTIC HEADER -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="pulse-dot"></div>
+      <div>
+        <div class="brand-title">ORGANON // HOLO-TWIN BERRE-LES-ALPES v4.0</div>
+        <div class="brand-sub">PARCELLE AK 5 (4 290 m²) • 43.82°N 7.32°E • ALT 414.6m • TRIPHASÉ TEMPO</div>
+      </div>
+    </div>
+    <div class="view-modes">
+      <button class="holo-btn vmode active" data-vmode="ortho">🛰️ 3D + Photo Satellite</button>
+      <button class="holo-btn vmode" data-vmode="xray">🔬 Coupe Écorchée R-1/RDC/R+1</button>
+      <button class="holo-btn vmode" data-vmode="thermal">🔥 Flux Calorifiques 3D</button>
+      <button class="holo-btn" id="btn-plans">📐 Plans & Images Maison</button>
+      <button class="holo-btn warn-btn" id="btn-hyp">⚙️ Affiner Hypothèses (14)</button>
+    </div>
+  </header>
+
+  <!-- LEFT DOCK: REAL-TIME 3D & CISTERN TELEMETRY -->
+  <aside class="left-dock">
+    <div class="sec-hdr"><span>Pilotage Solaire & Saisonnier 3D</span><span id="clock-readout">JAN • 13:30</span></div>
+    <div class="ctrl">
+      <label><span>Heure solaire (ombres 3D)</span><strong id="lbl-hour">13:30</strong></label>
+      <input type="range" id="sl-hour" min="0" max="23.75" step="0.25" value="13.5" />
+    </div>
+    <div class="ctrl">
+      <label><span>Mois observé en 3D</span><strong id="lbl-month">Janvier</strong></label>
+      <input type="range" id="sl-month" min="1" max="12" step="1" value="1" />
+    </div>
+    <div class="ctrl">
+      <label><span>Température extérieure instantanée</span><strong id="lbl-temp">8.5 °C</strong></label>
+      <input type="range" id="sl-temp" min="-4" max="38" step="0.5" value="8.5" />
+    </div>
+    <div class="ctrl">
+      <label><span>Volets roulants Ouest (253°)</span><strong id="lbl-shutters">0 %</strong></label>
+      <input type="range" id="sl-shutters" min="0" max="100" step="10" value="0" />
+    </div>
+    <div class="tog">
+      <span>Texture orthophoto satellite au sol</span>
+      <input type="checkbox" id="chk-ortho" checked />
+    </div>
+    <div class="tog">
+      <span>Flux particules Énergie & Eau 3D</span>
+      <input type="checkbox" id="chk-particles" checked />
+    </div>
+    <div class="tog">
+      <span>Volet immergé piscine 12×6 m fermé</span>
+      <input type="checkbox" id="chk-cover" checked />
+    </div>
+
+    <div class="sec-hdr"><span>Citerne d'Électricité (5 Étages)</span><span id="ec-head-val">163.9 kWh</span></div>
+    <div class="card-box" id="left-elec-cistern"></div>
+
+    <div class="sec-hdr"><span>Bilan Calorifique Instantané (5 Zones)</span><span id="cal-head-val">-- W</span></div>
+    <div class="card-box" id="left-zones-mini"></div>
+  </aside>
+
+  <!-- EDITABLE HYPOTHESES DRAWER ("on affinera avec les vraies hypothèses après") -->
+  <section class="hyp-drawer" id="hyp-drawer">
+    <div class="sec-hdr" style="color:var(--amber);">
+      <span>⚙️ Laboratoire d'Hypothèses (Temps Réel)</span>
+      <button class="holo-btn" id="btn-close-hyp" style="padding:2px 7px;">✕</button>
+    </div>
+    <div style="font-size:10.5px;color:#fde68a;margin-bottom:8px;line-height:1.35;">
+      Ajustez librement ces hypothèses provisoires : les 4 simulations saisonnières (Potager, Eau 40 m³, Électricité, Chauffage) se recalculent instantanément.
+    </div>
+
+    <div class="sec-hdr"><span>1. Potager, Verger & Serre (Chantiers C2–C6)</span></div>
+    <div class="ctrl">
+      <label><span>Surface potagers C2 + C4</span><strong id="h-lbl-pot">85 m²</strong></label>
+      <input type="range" id="h-pot" min="20" max="250" step="5" value="85" />
+    </div>
+    <div class="ctrl">
+      <label><span>Serre maraîchère C6 (gravitaire)</span><strong id="h-lbl-gh">12 m²</strong></label>
+      <input type="range" id="h-gh" min="0" max="30" step="3" value="12" />
+    </div>
+    <div class="ctrl">
+      <label><span>Arbres fruitiers (verger + rustiques)</span><strong id="h-lbl-trees">12 arbres</strong></label>
+      <input type="range" id="h-trees" min="4" max="35" step="1" value="12" />
+    </div>
+    <div class="ctrl">
+      <label><span>Oliviers en restanques</span><strong id="h-lbl-olives">18 oliviers</strong></label>
+      <input type="range" id="h-olives" min="0" max="45" step="1" value="18" />
+    </div>
+    <div class="ctrl">
+      <label><span>Maturité agro-écologique</span><strong id="h-lbl-mat">Année 3 (Croisière)</strong></label>
+      <input type="range" id="h-mat" min="1" max="5" step="1" value="3" />
+    </div>
+
+    <div class="sec-hdr"><span>2. Eau de Pluie & Citerne 40 m³</span></div>
+    <div class="ctrl">
+      <label><span>Volume utile Citerne pluviale</span><strong id="h-lbl-cist">40 m³</strong></label>
+      <input type="range" id="h-cist" min="10" max="80" step="5" value="40" />
+    </div>
+    <div class="ctrl">
+      <label><span>Surface toiture collectrice</span><strong id="h-lbl-roof">200 m²</strong></label>
+      <input type="range" id="h-roof" min="100" max="320" step="10" value="200" />
+    </div>
+    <div class="ctrl">
+      <label><span>Scénario Pluviométrie Annuelle</span><strong id="h-lbl-rainf">1.00× (880 mm)</strong></label>
+      <input type="range" id="h-rainf" min="0.55" max="1.40" step="0.05" value="1.00" />
+    </div>
+    <div class="ctrl">
+      <label><span>Efficacité Paillage 15cm + Goutte-à-goutte</span><strong id="h-lbl-mulch">78 %</strong></label>
+      <input type="range" id="h-mulch" min="30" max="95" step="2" value="78" />
+    </div>
+
+    <div class="sec-hdr"><span>3. Électricité, Solaire & VE</span></div>
+    <div class="ctrl">
+      <label><span>Champ EcoFlow 60° Sud-Ouest</span><strong id="h-lbl-pv">2.0 kWc</strong></label>
+      <input type="range" id="h-pv" min="2.0" max="5.0" step="0.5" value="2.0" />
+    </div>
+    <div class="tog">
+      <span>Extension PV Toit Citerne C4 (+3,0 kWc 3~)</span>
+      <input type="checkbox" id="h-c4" />
+    </div>
+    <div class="ctrl">
+      <label><span>Kilométrage quotidien Outlander PHEV</span><strong id="h-lbl-evkm">28 km/j</strong></label>
+      <input type="range" id="h-evkm" min="0" max="80" step="4" value="28" />
+    </div>
+
+    <div class="sec-hdr"><span>4. Maison, Isolation & Chauffage</span></div>
+    <div class="ctrl">
+      <label><span>Surface habitable chauffée</span><strong id="h-lbl-area">178 m²</strong></label>
+      <input type="range" id="h-area" min="110" max="260" step="5" value="178" />
+    </div>
+    <div class="ctrl">
+      <label><span>Coeff. déperdition enveloppe U_bat</span><strong id="h-lbl-ubat">0.72 W/m²K</strong></label>
+      <input type="range" id="h-ubat" min="0.40" max="1.35" step="0.04" value="0.72" />
+    </div>
+    <div class="ctrl">
+      <label><span>Consigne Chauffage Hiver (Daikin)</span><strong id="h-lbl-hset">20.5 °C</strong></label>
+      <input type="range" id="h-hset" min="17.0" max="23.0" step="0.5" value="20.5" />
+    </div>
+    <div class="ctrl">
+      <label><span>Occupants permanents foyer</span><strong id="h-lbl-occ">3 pers.</strong></label>
+      <input type="range" id="h-occ" min="1" max="6" step="1" value="3" />
+    </div>
+
+    <div style="display:flex;gap:6px;margin-top:10px;">
+      <button class="holo-btn" id="btn-reset-hyp" style="flex:1;">Réinitialiser</button>
+      <button class="holo-btn warn-btn" id="btn-export-hyp" style="flex:1;">💾 Exporter JSON</button>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURAL PLANS & SATELLITE IMAGES MODAL -->
+  <section class="plans-modal" id="plans-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="holo-btn pbtn active" data-img="/assets/plan_rdc_villa_piscine.png" data-cap="Plan Cadastral & Photogrammétrique RDC / R+1 — Villa 200,4 m² (12 sommets), Terrasse 42,5 m² & Piscine 12×6 m">RDC & Piscine</button>
+        <button class="holo-btn pbtn" data-img="/assets/plan_r_minus_1_cave_atelier.png" data-cap="Plan Niveau R-1 — Cave Semi-Enterrée 120 m² (Tampon 90 m² + Puits Canadien) & Atelier Isolé 30 m² (HEXA Pro + Labs)">R-1 Cave & Atelier</button>
+        <button class="holo-btn pbtn" data-img="/assets/plan_masse_ak5.png" data-cap="Plan de Masse Géoréférencé — Parcelle AK 5 (4 290 m²) & Courbes Altimétriques LiDAR IGN (389,9 m → 422,0 m)">Plan de Masse AK 5</button>
+        <button class="holo-btn pbtn" data-img="/assets/aerial_card_berre.jpg" data-cap="Image Satellite Haute Résolution — Villa, Toiture Tuiles Canal, Piscine 12×6 m, Restanques d'Oliviers & Accès">Photo Satellite Maison</button>
+      </div>
+      <button class="holo-btn" id="btn-close-plans">Fermer ✕</button>
+    </div>
+    <div class="plan-img-wrap">
+      <img id="plan-viewer-img" src="/assets/plan_rdc_villa_piscine.png" alt="Plan architectural Berre-les-Alpes" />
+    </div>
+    <div id="plan-viewer-cap" style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;font-family:monospace;">
+      Plan Cadastral & Photogrammétrique RDC / R+1 — Villa 200,4 m² (12 sommets), Terrasse 42,5 m² & Piscine 12×6 m
+    </div>
+  </section>
+
+  <!-- RIGHT DOCK: 4-SEASON / 12-MONTH SIMULATIONS -->
+  <aside class="right-dock">
+    <div class="sec-hdr"><span>Indicateurs Annuels d'Autonomie (4 Saisons)</span><span id="hyp-badge">AN 3 • 3 PERS</span></div>
+
+    <!-- 4 FUTURISTIC SVG RADIAL RINGS -->
+    <div class="rings-grid" id="autonomy-rings"></div>
+
+    <!-- 4 SEASONAL SIMULATION TABS -->
+    <div class="season-tabs">
+      <button class="stab active" data-spane="sp-food">🥬 Potager</button>
+      <button class="stab" data-spane="sp-water">💧 Eau 40m³</button>
+      <button class="stab" data-spane="sp-elec">⚡ Électricité</button>
+      <button class="stab" data-spane="sp-heat">🔥 Chauffage</button>
+    </div>
+
+    <!-- PANE 1: NOURRITURE & POTAGER -->
+    <div id="sp-food" class="spane active">
+      <div class="kpi-row">
+        <div class="kpi-mini"><div class="kl">Récolte Totale</div><div class="kv" id="f-tot-kg" style="color:var(--green);">-- kg/an</div></div>
+        <div class="kpi-mini"><div class="kl">Valeur Bio Équiv.</div><div class="kv" id="f-val-eur" style="color:var(--amber);">-- €/an</div></div>
+        <div class="kpi-mini"><div class="kl">Huile Restanques</div><div class="kv" id="f-oil-l" style="color:var(--lime);">-- L/an</div></div>
+      </div>
+      <div class="card-box">
+        <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Récoltes Mensuelles par Filière (Jan → Déc, en kg)</div>
+        <div style="font-size:10px;color:var(--dim);margin-bottom:6px;">
+          <span style="color:#22c55e;">■</span> Légumes C2/C4/Serre &nbsp;
+          <span style="color:#f59e0b;">■</span> Fruits & Baies C3/C6 &nbsp;
+          <span style="color:#a855f7;">■</span> Champignons & Topinambours C5
+        </div>
+        <div id="chart-food-svg"></div>
+      </div>
+      <div class="card-box">
+        <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Calendrier Vivrier des 4 Saisons</div>
+        <table class="cyber" id="tbl-seasons-food"></table>
+      </div>
+    </div>
+
+    <!-- PANE 2: RÉSERVE D'EAU DE PLUIE 40 m3 -->
+    <div id="sp-water" class="spane">
+      <div class="kpi-row">
+        <div class="kpi-mini"><div class="kl">Pluie Collectée</div><div class="kv" id="w-harv-m3" style="color:var(--cyan);">-- m³/an</div></div>
+        <div class="kpi-mini"><div class="kl">Creux Estival Août</div><div class="kv" id="w-min-m3" style="color:var(--amber);">-- m³</div></div>
+        <div class="kpi-mini"><div class="kl">Eau Réseau Reste</div><div class="kv" id="w-mains-m3" style="color:var(--blue);">-- m³/an</div></div>
+      </div>
+      <div class="card-box">
+        <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Niveau Citerne Pluviale 40 m³ & Pluie vs Irrigation (Jan → Déc)</div>
+        <div style="font-size:10px;color:var(--dim);margin-bottom:6px;">
+          <span style="color:#00f0ff;">━</span> Stock Citerne (m³) &nbsp;
+          <span style="color:#38bdf8;">■</span> Pluie collectée &nbsp;
+          <span style="color:#f43f5e;">■</span> Tirage Jardin + WC
+        </div>
+        <div id="chart-water-svg"></div>
+      </div>
+      <div class="card-box">
+        <table class="cyber" id="tbl-seasons-water"></table>
+      </div>
+    </div>
+
+    <!-- PANE 3: PRODUCTION & CONSOMMATION ÉLECTRICITÉ -->
+    <div id="sp-elec" class="spane">
+      <div class="kpi-row">
+        <div class="kpi-mini"><div class="kl">Prod. Solaire PV</div><div class="kv" id="e-yr-pv" style="color:var(--amber);">-- kWh</div></div>
+        <div class="kpi-mini"><div class="kl">Conso Totale</div><div class="kv" id="e-yr-cons" style="color:var(--blue);">-- kWh</div></div>
+        <div class="kpi-mini"><div class="kl">Gain EDF Tempo</div><div class="kv" id="e-yr-sav" style="color:var(--green);">- -- €/an</div></div>
+      </div>
+      <div class="card-box">
+        <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Production Solaire vs Consommation Maison/PAC/Piscine/VE (kWh/mois)</div>
+        <div style="font-size:10px;color:var(--dim);margin-bottom:6px;">
+          <span style="color:#f59e0b;">■</span> Production PV Totale &nbsp;
+          <span style="color:#10b981;">■</span> Autoconsommé &nbsp;
+          <span style="color:#38bdf8;">━</span> Besoin Total Foyer
+        </div>
+        <div id="chart-elec-svg"></div>
+      </div>
+      <div class="card-box">
+        <table class="cyber" id="tbl-seasons-elec"></table>
+      </div>
+    </div>
+
+    <!-- PANE 4: CHAUFFAGE & BILAN CALORIFIQUE 4 SAISONS -->
+    <div id="sp-heat" class="spane">
+      <div class="kpi-row">
+        <div class="kpi-mini"><div class="kl">Chauffage PAC</div><div class="kv" id="h-yr-th" style="color:var(--rose);">-- kWh_th</div></div>
+        <div class="kpi-mini"><div class="kl">Solaire Passif</div><div class="kv" id="h-yr-sol" style="color:var(--amber);">-- kWh_th</div></div>
+        <div class="kpi-mini"><div class="kl">Élec CVC Totale</div><div class="kv" id="h-yr-el" style="color:var(--cyan);">-- kWh_él</div></div>
+      </div>
+      <div class="card-box">
+        <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Bilan Calorifique Mensuel : Chauffage Daikin, Solaire Passif & Clim Été</div>
+        <div style="font-size:10px;color:var(--dim);margin-bottom:6px;">
+          <span style="color:#f43f5e;">■</span> Chauffage Actif Daikin (kWh_th) &nbsp;
+          <span style="color:#f59e0b;">■</span> Gain Solaire Vitrages &nbsp;
+          <span style="color:#00f0ff;">■</span> Froid Été + Puits Canadien
+        </div>
+        <div id="chart-heat-svg"></div>
+      </div>
+      <div class="card-box">
+        <table class="cyber" id="tbl-seasons-heat"></table>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom-pill">
+    [ORBITE 3D: CLIC GAUCHE] • [ZOOM: MOLETTE] • [ORTHOPHOTO RECALÉE ±2.5 CM] • [CITERNE EAU 40 m³ + CITERNE ÉLEC 163.9 kWh]
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const TWIN_MODEL = {
+  "metadata": {
+    "name": "Organon Holo-Twin v4.0 — Mediterranean Hillside Villa & Autonomous Microgrid",
+    "version": "4.0.0",
+    "license": "MIT",
+    "description": "Open-source 3D Digital Twin, Multi-Node RC Calorific Model, 4-Season Permaculture/Water/Solar Simulator & Home Assistant Integration"
+  },
+  "location": {
+    "postal_code": "06390",
+    "sector": "Alpes-Maritimes Hinterland Hillside Reference Site (~415 m)",
+    "cadastral_parcel": "REF-HILLSIDE-4290M2",
+    "parcel_area_m2": 4290,
+    "latitude": 43.82,
+    "longitude": 7.32,
+    "elevation_m": 415.0,
+    "elevation_range_m": [
+      390.0,
+      422.0
+    ],
+    "climate_zone_rt": "H3 (Mediterranean hillside ~415 m)",
+    "principal_axis_deg": 162.7,
+    "main_facade_azimuth_deg": 252.7,
+    "grid_connection": "3-Phase 400V/230V + Linky Algebraic Phase Compensation",
+    "electricity_contract": "EDF Tempo (20 kWh/day baseline)"
+  },
+  "geometry": {
+    "parcel_xy_m": [
+      [
+        12.41,
+        23.99
+      ],
+      [
+        6.06,
+        23.36
+      ],
+      [
+        -17.12,
+        20.72
+      ],
+      [
+        -18.98,
+        20.53
+      ],
+      [
+        -29.87,
+        19.48
+      ],
+      [
+        -42.6,
+        18.14
+      ],
+      [
+        -44.66,
+        17.3
+      ],
+      [
+        -45.33,
+        17.01
+      ],
+      [
+        -46.7,
+        16.02
+      ],
+      [
+        -52.62,
+        11.63
+      ],
+      [
+        -55.17,
+        9.21
+      ],
+      [
+        -64.41,
+        6.25
+      ],
+      [
+        -65.18,
+        5.86
+      ],
+      [
+        -65.61,
+        5.54
+      ],
+      [
+        -65.97,
+        5.18
+      ],
+      [
+        -67.69,
+        1.57
+      ],
+      [
+        -68.16,
+        0.4
+      ],
+      [
+        -68.32,
+        -0.29
+      ],
+      [
+        -68.7,
+        -2.45
+      ],
+      [
+        -68.77,
+        -3.43
+      ],
+      [
+        -68.71,
+        -4.11
+      ],
+      [
+        -68.55,
+        -4.79
+      ],
+      [
+        -68.29,
+        -5.52
+      ],
+      [
+        -65.9,
+        -9.41
+      ],
+      [
+        -65.55,
+        -9.78
+      ],
+      [
+        -65.22,
+        -10.11
+      ],
+      [
+        -64.95,
+        -10.37
+      ],
+      [
+        -64.63,
+        -10.56
+      ],
+      [
+        -53.37,
+        -13.36
+      ],
+      [
+        -44.24,
+        -15.29
+      ],
+      [
+        -42.53,
+        -15.67
+      ],
+      [
+        -41.24,
+        -15.97
+      ],
+      [
+        -40.43,
+        -16.14
+      ],
+      [
+        -39.82,
+        -16.32
+      ],
+      [
+        -39.25,
+        -16.56
+      ],
+      [
+        -38.64,
+        -16.88
+      ],
+      [
+        -38.06,
+        -17.22
+      ],
+      [
+        -37.64,
+        -17.53
+      ],
+      [
+        -37.22,
+        -17.98
+      ],
+      [
+        -36.8,
+        -18.64
+      ],
+      [
+        -36.39,
+        -19.32
+      ],
+      [
+        -35.61,
+        -21.38
+      ],
+      [
+        -35.35,
+        -22.49
+      ],
+      [
+        -35.34,
+        -23.64
+      ],
+      [
+        -35.81,
+        -27.51
+      ],
+      [
+        -33.96,
+        -31.43
+      ],
+      [
+        -33.08,
+        -34.28
+      ],
+      [
+        -32.22,
+        -37.02
+      ],
+      [
+        -31.2,
+        -43.07
+      ],
+      [
+        -31.01,
+        -46.45
+      ],
+      [
+        -30.73,
+        -46.37
+      ],
+      [
+        -16.55,
+        -42.37
+      ],
+      [
+        -6.6,
+        -39.72
+      ],
+      [
+        -4.45,
+        -39.09
+      ],
+      [
+        10.17,
+        -34.79
+      ],
+      [
+        27.33,
+        -30.55
+      ],
+      [
+        30.62,
+        -29.3
+      ],
+      [
+        30.23,
+        -27.25
+      ],
+      [
+        29.52,
+        -25.32
+      ],
+      [
+        29.08,
+        -24.31
+      ],
+      [
+        24.39,
+        -13.28
+      ],
+      [
+        18.54,
+        -0.65
+      ],
+      [
+        16.02,
+        7.17
+      ],
+      [
+        12.41,
+        23.99
+      ]
+    ],
+    "main_villa_xy_m": [
+      [
+        -2.06,
+        -10.32
+      ],
+      [
+        8.31,
+        -7.1
+      ],
+      [
+        5.95,
+        0.42
+      ],
+      [
+        4.96,
+        0.08
+      ],
+      [
+        3.7,
+        3.91
+      ],
+      [
+        4.78,
+        4.41
+      ],
+      [
+        2.42,
+        11.98
+      ],
+      [
+        -8.01,
+        8.8
+      ],
+      [
+        -6.5,
+        4.44
+      ],
+      [
+        -5.54,
+        4.8
+      ],
+      [
+        -2.41,
+        -5.59
+      ],
+      [
+        -3.36,
+        -5.92
+      ],
+      [
+        -2.06,
+        -10.32
+      ]
+    ],
+    "main_villa_footprint_m2": 200.31,
+    "west_covered_terrace_xy_m": [
+      [
+        -2.06,
+        -10.32
+      ],
+      [
+        -3.36,
+        -5.92
+      ],
+      [
+        -2.41,
+        -5.59
+      ],
+      [
+        -5.54,
+        4.8
+      ],
+      [
+        -6.5,
+        4.44
+      ],
+      [
+        -8.47,
+        3.71
+      ],
+      [
+        -3.96,
+        -10.92
+      ],
+      [
+        -2.06,
+        -10.32
+      ]
+    ],
+    "west_covered_terrace_m2": 42.57,
+    "south_annex_xy_m": [
+      [
+        -13.4,
+        -24.77
+      ],
+      [
+        -16.7,
+        -26.41
+      ],
+      [
+        -17.26,
+        -25.4
+      ],
+      [
+        -18.39,
+        -25.98
+      ],
+      [
+        -17.93,
+        -26.97
+      ],
+      [
+        -18.95,
+        -27.48
+      ],
+      [
+        -17.07,
+        -31.27
+      ],
+      [
+        -11.54,
+        -28.48
+      ],
+      [
+        -13.4,
+        -24.77
+      ]
+    ],
+    "south_annex_m2": 27.34,
+    "satellite_features_xy_m": {
+      "pool_water": [
+        [
+          -22.27,
+          2.27
+        ],
+        [
+          -16.68,
+          4.45
+        ],
+        [
+          -12.75,
+          -6.86
+        ],
+        [
+          -18.34,
+          -9.04
+        ]
+      ],
+      "pool_deck": [
+        [
+          -25.38,
+          5.29
+        ],
+        [
+          -17.3,
+          8.23
+        ],
+        [
+          -17.75,
+          9.96
+        ],
+        [
+          -16.08,
+          10.61
+        ],
+        [
+          -10.05,
+          -7.81
+        ],
+        [
+          -18.7,
+          -11.08
+        ]
+      ],
+      "pool_house_terrace": [
+        [
+          -14.16,
+          -9.36
+        ],
+        [
+          -12.34,
+          -8.65
+        ],
+        [
+          -9.52,
+          -11.88
+        ],
+        [
+          -13.15,
+          -13.29
+        ],
+        [
+          -15.19,
+          -11.34
+        ]
+      ],
+      "east_terrace": [
+        [
+          2.38,
+          12.02
+        ],
+        [
+          5.3,
+          12.62
+        ],
+        [
+          11.76,
+          -5.86
+        ],
+        [
+          8.32,
+          -7.07
+        ]
+      ],
+      "east_entry_bridge": [
+        [
+          8.72,
+          3.46
+        ],
+        [
+          13.4,
+          5.2
+        ],
+        [
+          14.05,
+          3.24
+        ],
+        [
+          9.37,
+          1.51
+        ]
+      ],
+      "west_lower_walkway": [
+        [
+          -16.08,
+          10.61
+        ],
+        [
+          -11.89,
+          12.78
+        ],
+        [
+          -8.0,
+          8.82
+        ],
+        [
+          -2.1,
+          -10.28
+        ],
+        [
+          -3.3,
+          -14.14
+        ],
+        [
+          -6.5,
+          -15.38
+        ],
+        [
+          -10.05,
+          -7.81
+        ]
+      ],
+      "chimneys": [
+        [
+          -6.26,
+          4.41
+        ],
+        [
+          -3.13,
+          -4.58
+        ]
+      ]
+    },
+    "terrain_grid": {
+      "nx": 12,
+      "ny": 10,
+      "x_min": -75.0,
+      "x_max": 35.0,
+      "y_min": -50.0,
+      "y_max": 30.0,
+      "points": [
+        {
+          "ix": 0,
+          "iy": 0,
+          "x": -75.0,
+          "y": -50.0,
+          "z": 389.89
+        },
+        {
+          "ix": 1,
+          "iy": 0,
+          "x": -65.0,
+          "y": -50.0,
+          "z": 393.19
+        },
+        {
+          "ix": 2,
+          "iy": 0,
+          "x": -55.0,
+          "y": -50.0,
+          "z": 396.49
+        },
+        {
+          "ix": 3,
+          "iy": 0,
+          "x": -45.0,
+          "y": -50.0,
+          "z": 398.66
+        },
+        {
+          "ix": 4,
+          "iy": 0,
+          "x": -35.0,
+          "y": -50.0,
+          "z": 401.77
+        },
+        {
+          "ix": 5,
+          "iy": 0,
+          "x": -25.0,
+          "y": -50.0,
+          "z": 404.7
+        },
+        {
+          "ix": 6,
+          "iy": 0,
+          "x": -15.0,
+          "y": -50.0,
+          "z": 407.43
+        },
+        {
+          "ix": 7,
+          "iy": 0,
+          "x": -5.0,
+          "y": -50.0,
+          "z": 409.95
+        },
+        {
+          "ix": 8,
+          "iy": 0,
+          "x": 5.0,
+          "y": -50.0,
+          "z": 412.3
+        },
+        {
+          "ix": 9,
+          "iy": 0,
+          "x": 15.0,
+          "y": -50.0,
+          "z": 414.49
+        },
+        {
+          "ix": 10,
+          "iy": 0,
+          "x": 25.0,
+          "y": -50.0,
+          "z": 416.64
+        },
+        {
+          "ix": 11,
+          "iy": 0,
+          "x": 35.0,
+          "y": -50.0,
+          "z": 418.82
+        },
+        {
+          "ix": 0,
+          "iy": 1,
+          "x": -75.0,
+          "y": -41.11,
+          "z": 391.5
+        },
+        {
+          "ix": 1,
+          "iy": 1,
+          "x": -65.0,
+          "y": -41.11,
+          "z": 394.37
+        },
+        {
+          "ix": 2,
+          "iy": 1,
+          "x": -55.0,
+          "y": -41.11,
+          "z": 397.41
+        },
+        {
+          "ix": 3,
+          "iy": 1,
+          "x": -45.0,
+          "y": -41.11,
+          "z": 399.45
+        },
+        {
+          "ix": 4,
+          "iy": 1,
+          "x": -35.0,
+          "y": -41.11,
+          "z": 402.42
+        },
+        {
+          "ix": 5,
+          "iy": 1,
+          "x": -25.0,
+          "y": -41.11,
+          "z": 405.24
+        },
+        {
+          "ix": 6,
+          "iy": 1,
+          "x": -15.0,
+          "y": -41.11,
+          "z": 407.89
+        },
+        {
+          "ix": 7,
+          "iy": 1,
+          "x": -5.0,
+          "y": -41.11,
+          "z": 410.37
+        },
+        {
+          "ix": 8,
+          "iy": 1,
+          "x": 5.0,
+          "y": -41.11,
+          "z": 412.7
+        },
+        {
+          "ix": 9,
+          "iy": 1,
+          "x": 15.0,
+          "y": -41.11,
+          "z": 414.9
+        },
+        {
+          "ix": 10,
+          "iy": 1,
+          "x": 25.0,
+          "y": -41.11,
+          "z": 417.08
+        },
+        {
+          "ix": 11,
+          "iy": 1,
+          "x": 35.0,
+          "y": -41.11,
+          "z": 419.32
+        },
+        {
+          "ix": 0,
+          "iy": 2,
+          "x": -75.0,
+          "y": -32.22,
+          "z": 392.43
+        },
+        {
+          "ix": 1,
+          "iy": 2,
+          "x": -65.0,
+          "y": -32.22,
+          "z": 395.12
+        },
+        {
+          "ix": 2,
+          "iy": 2,
+          "x": -55.0,
+          "y": -32.22,
+          "z": 398.04
+        },
+        {
+          "ix": 3,
+          "iy": 2,
+          "x": -45.0,
+          "y": -32.22,
+          "z": 400.02
+        },
+        {
+          "ix": 4,
+          "iy": 2,
+          "x": -35.0,
+          "y": -32.22,
+          "z": 402.9
+        },
+        {
+          "ix": 5,
+          "iy": 2,
+          "x": -25.0,
+          "y": -32.22,
+          "z": 405.63
+        },
+        {
+          "ix": 6,
+          "iy": 2,
+          "x": -15.0,
+          "y": -32.22,
+          "z": 408.21
+        },
+        {
+          "ix": 7,
+          "iy": 2,
+          "x": -5.0,
+          "y": -32.22,
+          "z": 410.65
+        },
+        {
+          "ix": 8,
+          "iy": 2,
+          "x": 5.0,
+          "y": -32.22,
+          "z": 412.94
+        },
+        {
+          "ix": 9,
+          "iy": 2,
+          "x": 15.0,
+          "y": -32.22,
+          "z": 415.13
+        },
+        {
+          "ix": 10,
+          "iy": 2,
+          "x": 25.0,
+          "y": -32.22,
+          "z": 417.32
+        },
+        {
+          "ix": 11,
+          "iy": 2,
+          "x": 35.0,
+          "y": -32.22,
+          "z": 419.58
+        },
+        {
+          "ix": 0,
+          "iy": 3,
+          "x": -75.0,
+          "y": -23.33,
+          "z": 394.65
+        },
+        {
+          "ix": 1,
+          "iy": 3,
+          "x": -65.0,
+          "y": -23.33,
+          "z": 397.07
+        },
+        {
+          "ix": 2,
+          "iy": 3,
+          "x": -55.0,
+          "y": -23.33,
+          "z": 399.78
+        },
+        {
+          "ix": 3,
+          "iy": 3,
+          "x": -45.0,
+          "y": -23.33,
+          "z": 401.63
+        },
+        {
+          "ix": 4,
+          "iy": 3,
+          "x": -35.0,
+          "y": -23.33,
+          "z": 404.28
+        },
+        {
+          "ix": 5,
+          "iy": 3,
+          "x": -25.0,
+          "y": -23.33,
+          "z": 406.78
+        },
+        {
+          "ix": 6,
+          "iy": 3,
+          "x": -15.0,
+          "y": -23.33,
+          "z": 409.14
+        },
+        {
+          "ix": 7,
+          "iy": 3,
+          "x": -5.0,
+          "y": -23.33,
+          "z": 411.4
+        },
+        {
+          "ix": 8,
+          "iy": 3,
+          "x": 5.0,
+          "y": -23.33,
+          "z": 413.58
+        },
+        {
+          "ix": 9,
+          "iy": 3,
+          "x": 15.0,
+          "y": -23.33,
+          "z": 415.71
+        },
+        {
+          "ix": 10,
+          "iy": 3,
+          "x": 25.0,
+          "y": -23.33,
+          "z": 417.87
+        },
+        {
+          "ix": 11,
+          "iy": 3,
+          "x": 35.0,
+          "y": -23.33,
+          "z": 420.12
+        },
+        {
+          "ix": 0,
+          "iy": 4,
+          "x": -75.0,
+          "y": -14.44,
+          "z": 396.98
+        },
+        {
+          "ix": 1,
+          "iy": 4,
+          "x": -65.0,
+          "y": -14.44,
+          "z": 399.2
+        },
+        {
+          "ix": 2,
+          "iy": 4,
+          "x": -55.0,
+          "y": -14.44,
+          "z": 401.73
+        },
+        {
+          "ix": 3,
+          "iy": 4,
+          "x": -45.0,
+          "y": -14.44,
+          "z": 403.44
+        },
+        {
+          "ix": 4,
+          "iy": 4,
+          "x": -35.0,
+          "y": -14.44,
+          "z": 405.86
+        },
+        {
+          "ix": 5,
+          "iy": 4,
+          "x": -25.0,
+          "y": -14.44,
+          "z": 408.09
+        },
+        {
+          "ix": 6,
+          "iy": 4,
+          "x": -15.0,
+          "y": -14.44,
+          "z": 410.2
+        },
+        {
+          "ix": 7,
+          "iy": 4,
+          "x": -5.0,
+          "y": -14.44,
+          "z": 412.25
+        },
+        {
+          "ix": 8,
+          "iy": 4,
+          "x": 5.0,
+          "y": -14.44,
+          "z": 414.28
+        },
+        {
+          "ix": 9,
+          "iy": 4,
+          "x": 15.0,
+          "y": -14.44,
+          "z": 416.34
+        },
+        {
+          "ix": 10,
+          "iy": 4,
+          "x": 25.0,
+          "y": -14.44,
+          "z": 418.46
+        },
+        {
+          "ix": 11,
+          "iy": 4,
+          "x": 35.0,
+          "y": -14.44,
+          "z": 420.66
+        },
+        {
+          "ix": 0,
+          "iy": 5,
+          "x": -75.0,
+          "y": -5.56,
+          "z": 399.03
+        },
+        {
+          "ix": 1,
+          "iy": 5,
+          "x": -65.0,
+          "y": -5.56,
+          "z": 401.12
+        },
+        {
+          "ix": 2,
+          "iy": 5,
+          "x": -55.0,
+          "y": -5.56,
+          "z": 403.5
+        },
+        {
+          "ix": 3,
+          "iy": 5,
+          "x": -45.0,
+          "y": -5.56,
+          "z": 405.09
+        },
+        {
+          "ix": 4,
+          "iy": 5,
+          "x": -35.0,
+          "y": -5.56,
+          "z": 407.29
+        },
+        {
+          "ix": 5,
+          "iy": 5,
+          "x": -25.0,
+          "y": -5.56,
+          "z": 409.28
+        },
+        {
+          "ix": 6,
+          "iy": 5,
+          "x": -15.0,
+          "y": -5.56,
+          "z": 411.18
+        },
+        {
+          "ix": 7,
+          "iy": 5,
+          "x": -5.0,
+          "y": -5.56,
+          "z": 413.04
+        },
+        {
+          "ix": 8,
+          "iy": 5,
+          "x": 5.0,
+          "y": -5.56,
+          "z": 414.95
+        },
+        {
+          "ix": 9,
+          "iy": 5,
+          "x": 15.0,
+          "y": -5.56,
+          "z": 416.94
+        },
+        {
+          "ix": 10,
+          "iy": 5,
+          "x": 25.0,
+          "y": -5.56,
+          "z": 419.0
+        },
+        {
+          "ix": 11,
+          "iy": 5,
+          "x": 35.0,
+          "y": -5.56,
+          "z": 421.14
+        },
+        {
+          "ix": 0,
+          "iy": 6,
+          "x": -75.0,
+          "y": 3.33,
+          "z": 400.35
+        },
+        {
+          "ix": 1,
+          "iy": 6,
+          "x": -65.0,
+          "y": 3.33,
+          "z": 402.37
+        },
+        {
+          "ix": 2,
+          "iy": 6,
+          "x": -55.0,
+          "y": 3.33,
+          "z": 404.61
+        },
+        {
+          "ix": 3,
+          "iy": 6,
+          "x": -45.0,
+          "y": 3.33,
+          "z": 406.11
+        },
+        {
+          "ix": 4,
+          "iy": 6,
+          "x": -35.0,
+          "y": 3.33,
+          "z": 408.17
+        },
+        {
+          "ix": 5,
+          "iy": 6,
+          "x": -25.0,
+          "y": 3.33,
+          "z": 410.03
+        },
+        {
+          "ix": 6,
+          "iy": 6,
+          "x": -15.0,
+          "y": 3.33,
+          "z": 411.82
+        },
+        {
+          "ix": 7,
+          "iy": 6,
+          "x": -5.0,
+          "y": 3.33,
+          "z": 413.61
+        },
+        {
+          "ix": 8,
+          "iy": 6,
+          "x": 5.0,
+          "y": 3.33,
+          "z": 415.46
+        },
+        {
+          "ix": 9,
+          "iy": 6,
+          "x": 15.0,
+          "y": 3.33,
+          "z": 417.41
+        },
+        {
+          "ix": 10,
+          "iy": 6,
+          "x": 25.0,
+          "y": 3.33,
+          "z": 419.43
+        },
+        {
+          "ix": 11,
+          "iy": 6,
+          "x": 35.0,
+          "y": 3.33,
+          "z": 421.52
+        },
+        {
+          "ix": 0,
+          "iy": 7,
+          "x": -75.0,
+          "y": 12.22,
+          "z": 401.07
+        },
+        {
+          "ix": 1,
+          "iy": 7,
+          "x": -65.0,
+          "y": 12.22,
+          "z": 403.06
+        },
+        {
+          "ix": 2,
+          "iy": 7,
+          "x": -55.0,
+          "y": 12.22,
+          "z": 405.2
+        },
+        {
+          "ix": 3,
+          "iy": 7,
+          "x": -45.0,
+          "y": 12.22,
+          "z": 406.62
+        },
+        {
+          "ix": 4,
+          "iy": 7,
+          "x": -35.0,
+          "y": 12.22,
+          "z": 408.59
+        },
+        {
+          "ix": 5,
+          "iy": 7,
+          "x": -25.0,
+          "y": 12.22,
+          "z": 410.41
+        },
+        {
+          "ix": 6,
+          "iy": 7,
+          "x": -15.0,
+          "y": 12.22,
+          "z": 412.18
+        },
+        {
+          "ix": 7,
+          "iy": 7,
+          "x": -5.0,
+          "y": 12.22,
+          "z": 413.96
+        },
+        {
+          "ix": 8,
+          "iy": 7,
+          "x": 5.0,
+          "y": 12.22,
+          "z": 415.8
+        },
+        {
+          "ix": 9,
+          "iy": 7,
+          "x": 15.0,
+          "y": 12.22,
+          "z": 417.75
+        },
+        {
+          "ix": 10,
+          "iy": 7,
+          "x": 25.0,
+          "y": 12.22,
+          "z": 419.75
+        },
+        {
+          "ix": 11,
+          "iy": 7,
+          "x": 35.0,
+          "y": 12.22,
+          "z": 421.79
+        },
+        {
+          "ix": 0,
+          "iy": 8,
+          "x": -75.0,
+          "y": 21.11,
+          "z": 401.3
+        },
+        {
+          "ix": 1,
+          "iy": 8,
+          "x": -65.0,
+          "y": 21.11,
+          "z": 403.28
+        },
+        {
+          "ix": 2,
+          "iy": 8,
+          "x": -55.0,
+          "y": 21.11,
+          "z": 405.33
+        },
+        {
+          "ix": 3,
+          "iy": 8,
+          "x": -45.0,
+          "y": 21.11,
+          "z": 406.69
+        },
+        {
+          "ix": 4,
+          "iy": 8,
+          "x": -35.0,
+          "y": 21.11,
+          "z": 408.62
+        },
+        {
+          "ix": 5,
+          "iy": 8,
+          "x": -25.0,
+          "y": 21.11,
+          "z": 410.45
+        },
+        {
+          "ix": 6,
+          "iy": 8,
+          "x": -15.0,
+          "y": 21.11,
+          "z": 412.25
+        },
+        {
+          "ix": 7,
+          "iy": 8,
+          "x": -5.0,
+          "y": 21.11,
+          "z": 414.07
+        },
+        {
+          "ix": 8,
+          "iy": 8,
+          "x": 5.0,
+          "y": 21.11,
+          "z": 415.96
+        },
+        {
+          "ix": 9,
+          "iy": 8,
+          "x": 15.0,
+          "y": 21.11,
+          "z": 417.92
+        },
+        {
+          "ix": 10,
+          "iy": 8,
+          "x": 25.0,
+          "y": 21.11,
+          "z": 419.94
+        },
+        {
+          "ix": 11,
+          "iy": 8,
+          "x": 35.0,
+          "y": 21.11,
+          "z": 421.97
+        },
+        {
+          "ix": 0,
+          "iy": 9,
+          "x": -75.0,
+          "y": 30.0,
+          "z": 401.14
+        },
+        {
+          "ix": 1,
+          "iy": 9,
+          "x": -65.0,
+          "y": 30.0,
+          "z": 403.06
+        },
+        {
+          "ix": 2,
+          "iy": 9,
+          "x": -55.0,
+          "y": 30.0,
+          "z": 405.05
+        },
+        {
+          "ix": 3,
+          "iy": 9,
+          "x": -45.0,
+          "y": 30.0,
+          "z": 406.37
+        },
+        {
+          "ix": 4,
+          "iy": 9,
+          "x": -35.0,
+          "y": 30.0,
+          "z": 408.29
+        },
+        {
+          "ix": 5,
+          "iy": 9,
+          "x": -25.0,
+          "y": 30.0,
+          "z": 410.15
+        },
+        {
+          "ix": 6,
+          "iy": 9,
+          "x": -15.0,
+          "y": 30.0,
+          "z": 412.02
+        },
+        {
+          "ix": 7,
+          "iy": 9,
+          "x": -5.0,
+          "y": 30.0,
+          "z": 413.91
+        },
+        {
+          "ix": 8,
+          "iy": 9,
+          "x": 5.0,
+          "y": 30.0,
+          "z": 415.87
+        },
+        {
+          "ix": 9,
+          "iy": 9,
+          "x": 15.0,
+          "y": 30.0,
+          "z": 417.9
+        },
+        {
+          "ix": 10,
+          "iy": 9,
+          "x": 25.0,
+          "y": 30.0,
+          "z": 419.96
+        },
+        {
+          "ix": 11,
+          "iy": 9,
+          "x": 35.0,
+          "y": 30.0,
+          "z": 422.03
+        }
+      ]
+    }
+  },
+  "roof_planes": [
+    {
+      "id": "roof_west_main",
+      "name": "Pan Ouest-Sud-Ouest (Vue Piscine & Vallée)",
+      "area_m2": 82.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 252.7,
+      "pv_usable_area_m2": 48.0,
+      "pv_peak_kwp_potential": 9.6
+    },
+    {
+      "id": "roof_south_wing",
+      "name": "Croupe Sud-Sud-Est (Aile Sud)",
+      "area_m2": 38.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 162.7,
+      "pv_usable_area_m2": 24.0,
+      "pv_peak_kwp_potential": 4.8
+    },
+    {
+      "id": "roof_east_upper",
+      "name": "Pan Est-Nord-Est (Côté Accès Amont Est)",
+      "area_m2": 68.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 72.7,
+      "pv_usable_area_m2": 30.0,
+      "pv_peak_kwp_potential": 6.0
+    },
+    {
+      "id": "roof_north_hip",
+      "name": "Croupe Nord-Nord-Ouest",
+      "area_m2": 34.0,
+      "tilt_deg": 19.0,
+      "azimuth_deg": 342.7,
+      "pv_usable_area_m2": 0.0,
+      "pv_peak_kwp_potential": 0.0
+    }
+  ],
+  "thermal_zones": [
+    {
+      "id": "sejour_cuisine",
+      "name": "Séjour & Cuisine Ouverte (Niveau Principal Ouest)",
+      "ha_area": "villa_rdc",
+      "floor_area_m2": 78.0,
+      "volume_m3": 218.0,
+      "level": 0,
+      "ua_w_per_k": 115.0,
+      "thermal_mass_kwh_per_k": 4.2,
+      "solar_aperture_m2": {
+        "252.7": 14.5,
+        "162.7": 5.0,
+        "72.7": 2.5
+      },
+      "hvac_max_kw": 6.5,
+      "target_temp_c": 20.5,
+      "ha_temp_entity": "sensor.sejour_temperature",
+      "ha_humidity_entity": "sensor.sejour_humidity",
+      "ha_cover_entity": "cover.volets_terrasse_ouest",
+      "calorific_rc": {
+        "u_walls_area_wk": 64.0,
+        "u_windows_area_wk": 38.0,
+        "ach_h": 0.35,
+        "c_air_kwh_k": 0.074,
+        "c_structure_kwh_k": 4.2,
+        "emitter": "Daikin ARXF71A5V1B9 (Mono-split 7,1 kW) + Cheminée/Insert",
+        "daikin_share": 0.64
+      }
+    },
+    {
+      "id": "suite_parentale",
+      "name": "Suite Parentale & Dressing (Aile Sud-Ouest)",
+      "ha_area": "villa_rdc",
+      "floor_area_m2": 36.0,
+      "volume_m3": 97.0,
+      "level": 0,
+      "ua_w_per_k": 58.0,
+      "thermal_mass_kwh_per_k": 2.1,
+      "solar_aperture_m2": {
+        "252.7": 5.5,
+        "162.7": 4.0
+      },
+      "hvac_max_kw": 3.0,
+      "target_temp_c": 19.5,
+      "ha_temp_entity": "sensor.suite_parentale_temperature",
+      "ha_humidity_entity": "sensor.suite_parentale_humidity",
+      "ha_cover_entity": "cover.volets_suite_sud",
+      "calorific_rc": {
+        "u_walls_area_wk": 34.0,
+        "u_windows_area_wk": 16.0,
+        "ach_h": 0.3,
+        "c_air_kwh_k": 0.033,
+        "c_structure_kwh_k": 2.1,
+        "emitter": "Daikin 2AMXF40B2V1B (Bi-split sortie 1 — 2,0 kW)",
+        "daikin_share": 0.18
+      }
+    },
+    {
+      "id": "chambres_etage",
+      "name": "Chambres & Bureau Étage (Tour Est / R+1)",
+      "ha_area": "villa_etage",
+      "floor_area_m2": 64.0,
+      "volume_m3": 166.0,
+      "level": 1,
+      "ua_w_per_k": 96.0,
+      "thermal_mass_kwh_per_k": 2.8,
+      "solar_aperture_m2": {
+        "252.7": 5.0,
+        "72.7": 6.0,
+        "342.7": 2.0
+      },
+      "hvac_max_kw": 4.5,
+      "target_temp_c": 19.0,
+      "ha_temp_entity": "sensor.etage_temperature",
+      "ha_humidity_entity": "sensor.etage_humidity",
+      "ha_cover_entity": "cover.volets_etage",
+      "calorific_rc": {
+        "u_walls_area_wk": 56.0,
+        "u_windows_area_wk": 26.0,
+        "ach_h": 0.35,
+        "c_air_kwh_k": 0.056,
+        "c_structure_kwh_k": 2.8,
+        "emitter": "Daikin 2AMXF40B2V1B (Bi-split sortie 2 — 2,0 kW) + appoint ARXF71",
+        "daikin_share": 0.18
+      }
+    },
+    {
+      "id": "rez_de_jardin_tech",
+      "name": "Cave Semi-Enterrée (120 m² / 288 m³ — Tampon Puits Canadien)",
+      "ha_area": "villa_rdj",
+      "floor_area_m2": 90.0,
+      "volume_m3": 213.0,
+      "level": -1,
+      "ua_w_per_k": 62.0,
+      "thermal_mass_kwh_per_k": 5.4,
+      "solar_aperture_m2": {
+        "252.7": 3.0
+      },
+      "hvac_max_kw": 2.0,
+      "target_temp_c": 15.5,
+      "ha_temp_entity": "sensor.rdj_temperature",
+      "ha_humidity_entity": "sensor.rdj_humidity",
+      "ha_cover_entity": null,
+      "calorific_rc": {
+        "u_walls_area_wk": 48.0,
+        "u_windows_area_wk": 4.0,
+        "ach_h": 0.2,
+        "c_air_kwh_k": 0.072,
+        "c_structure_kwh_k": 6.8,
+        "emitter": "Passif semi-enterré contre roche/terre (Tampon Puits Canadien 90 m²)",
+        "daikin_share": 0.0
+      }
+    },
+    {
+      "id": "atelier_30m2",
+      "name": "Atelier Isolé & Parc Impression 3D (30 m² / 75 m³ — HEXA Pro R290)",
+      "ha_area": "dependance_sud",
+      "floor_area_m2": 30.0,
+      "volume_m3": 75.0,
+      "level": -1,
+      "ua_w_per_k": 54.0,
+      "thermal_mass_kwh_per_k": 1.4,
+      "solar_aperture_m2": {
+        "162.7": 2.8,
+        "252.7": 1.8
+      },
+      "hvac_max_kw": 1.5,
+      "target_temp_c": 18.0,
+      "ha_temp_entity": "sensor.env_atelier_temperature",
+      "ha_humidity_entity": "sensor.env_atelier_humidity",
+      "ha_cover_entity": null,
+      "calorific_rc": {
+        "u_walls_area_wk": 32.0,
+        "u_windows_area_wk": 5.5,
+        "ach_h": 0.25,
+        "c_air_kwh_k": 0.0251,
+        "c_structure_kwh_k": 2.45,
+        "emitter": "HEXAFRESH HEXA Pro R290 (+413 W DRY circuit fermé / -804 W COLD puits canadien)",
+        "daikin_share": 0.0
+      }
+    }
+  ],
+  "pool": {
+    "name": "Piscine Ouest & Pool House",
+    "length_m": 11.97,
+    "width_m": 6.0,
+    "area_m2": 71.8,
+    "avg_depth_m": 1.55,
+    "volume_m3": 111.4,
+    "deck_area_m2": 158.0,
+    "filtration_pump_kw": 1.1,
+    "heat_pump_kw_thermal": 14.0,
+    "heat_pump_cop_nominal": 5.2,
+    "has_shutter_cover": true,
+    "ha_entities": {
+      "water_temp": "sensor.piscine_temperature_eau",
+      "ph": "sensor.piscine_ph",
+      "orp_mv": "sensor.piscine_redox_orp",
+      "filtration_switch": "switch.piscine_pompe_filtration",
+      "cover_entity": "cover.piscine_volet_immerge",
+      "pac_switch": "switch.piscine_pac"
+    }
+  },
+  "irrigation_zones": [
+    {
+      "id": "restanques_oliveraie_ouest",
+      "name": "Restanques & Oliveraie Ouest (Pente 412 m → 390 m)",
+      "area_m2": 2450.0,
+      "crop_kc": 0.55,
+      "drip_flow_lph": 1200,
+      "ha_valve_entity": "switch.arrosage_restanques_oliviers"
+    },
+    {
+      "id": "jardin_sud_accueil",
+      "name": "Jardin Méditerranéen Sud & Allée Parking",
+      "area_m2": 920.0,
+      "crop_kc": 0.65,
+      "drip_flow_lph": 750,
+      "ha_valve_entity": "switch.arrosage_jardin_sud"
+    },
+    {
+      "id": "massifs_piscine_est",
+      "name": "Haies Piscine & Terrasse Est (Accès Amont Est)",
+      "area_m2": 380.0,
+      "crop_kc": 0.75,
+      "drip_flow_lph": 480,
+      "ha_valve_entity": "switch.arrosage_massifs_piscine"
+    }
+  ],
+  "hvac_equipment": {
+    "daikin_monosplit_1": {
+      "model": "Daikin ARXF71A5V1B9",
+      "cooling_kw": 7.1,
+      "ports_used": "1/1",
+      "condensate_alert": "Dévier du saut-de-loup atelier vers PVC Ø32"
+    },
+    "daikin_bisplit_2": {
+      "model": "Daikin 2AMXF40B2V1B",
+      "cooling_kw": 4.0,
+      "ports_used": "2/2"
+    },
+    "outdoor_unit_3": {
+      "status": "Plaque constructeur au-dessus cour anglaise à relever (Étape 6 feuille de route)"
+    },
+    "atelier_bimodal": {
+      "model": "HEXAFRESH HEXA Pro HXF23-PRO(CHP)",
+      "refrigerant": "R290a (65g)",
+      "dry_heat_w": 413.0,
+      "cold_canadian_well_w": -804.0
+    }
+  },
+  "energy_microgrids": {
+    "edf_tempo_tariffs_2026_eur_kwh": {
+      "BLUE": {
+        "hp": 0.1654,
+        "hc": 0.1325,
+        "days_per_year": 300
+      },
+      "WHITE": {
+        "hp": 0.1921,
+        "hc": 0.1536,
+        "days_per_year": 43
+      },
+      "RED": {
+        "hp": 0.7295,
+        "hc": 0.1615,
+        "days_per_year": 22
+      }
+    },
+    "primary_ecoflow_stream_5000": {
+      "location": "Local enterré ventilé près voitures (T > 10-12 °C, socle surélevé 5-10 cm)",
+      "battery_wh": 5024,
+      "usable_kwh": 4.5,
+      "chemistry": "LiFePO4 (10 000 cycles, IP65, auto-chauffage < 10 °C)",
+      "mppt_channels": 4,
+      "mppt_max_v_dc": 60.0,
+      "mppt_max_w_each": 1250.0,
+      "pv_installed_kwp": 2.0,
+      "pv_expandable_kwp": 5.0,
+      "pv_tilt_deg": 60.0,
+      "pv_azimuth_deg": 225.0,
+      "annual_yield_kwh_2kwp": 2450.0,
+      "grid_plug_limit_w": 800.0,
+      "offgrid_backup_port_w": 3000.0,
+      "offgrid_peak_w": 3500.0,
+      "smart_meter": "Dual CT triphasé (6 pinces ampèremétriques)",
+      "secondary_switchboard": {
+        "transfer_switch": "Hager SFT240 (40A 2P I-0-II : Pos I EcoFlow 3000W / Pos II V2L Outlander 1500W)",
+        "v2l_inlet": "Socle mural mâle CEE P17 16A IP44 extérieur",
+        "rcd": "Interrupteur différentiel 40A 30mA Type A",
+        "ve_router": "Shelly Pro 1PM + Contacteur 25A 2F (paliers 6A=1380W, 8A=1840W, 10A=2300W)",
+        "buffer_48v_charger": "Mean Well NPB-750-48 CC/CV (48.0 V / 15.7 A ~750 W DC) -> Fusible gPV 20A -> Diode MC4 30A -> Inverseur DC 32A -> MPPT n°4"
+      },
+      "economic_roi": {
+        "capex_electrical_eur": 2642.0,
+        "capex_total_with_fuel_eur": 2726.0,
+        "annual_savings_eur": 504.06,
+        "payback_years": 5.24,
+        "net_gain_10y_eur": 2398.63
+      }
+    },
+    "ev_and_long_outage_backup": {
+      "vehicle": "Mitsubishi Outlander PHEV (Atkinson 2.4L + S-AWC)",
+      "battery_nominal_kwh_study": 18.0,
+      "battery_nominal_kwh_my19_spec": 13.8,
+      "usable_ev_kwh": 14.0,
+      "v2l_power_w": 1500.0,
+      "fuel_reserve_sp98_liters": 60.0,
+      "fuel_containers": "3x jerricans acier UN 20 L + stabilisant (rotation 6-12 mois)",
+      "kwh_elec_per_liter_atkinson_batch": 2.4,
+      "fuel_convertible_kwh": 144.18,
+      "total_mobilizable_zero_sun_kwh": 162.68,
+      "vital_loads_kwh_per_day": 2.5,
+      "autonomy_days_critical_batch": 65.1,
+      "autonomy_days_critical_v2l_24_7_trap": 25.4,
+      "safety_interlocks": [
+        "CO_MORTAL_HAZARD: Véhicule obligatoirement stationné DEHORS à l air libre en mode V2L/READY",
+        "ANTI_LOOP: Couper disjoncteur 16A Borne VE avant tout usage V2L ou chargeur tampon 48V",
+        "NO_AC_BACKFEED: Interdiction absolue de relier cordon secteur EcoFlow à la prise V2L 230V",
+        "MPPT_60V_CEILING: Câblage panneaux strictement en parallèle (Voc +10% froid < 60 V DC) et Soft-Start commutateur DC avant AC Mean Well"
+      ]
+    },
+    "secondary_cave_atelier_24v": {
+      "inverter": "ECO-WORTHY 3000W 24V Hybride (MPPT 60A, idle 42W, eff 86%)",
+      "battery": "2x PowerBattery PM/355/130 Plomb 12V en série (24V, C20=105Ah, 1.26 kWh utiles à DoD 50%, équilibreur actif 24V)",
+      "setpoints_v": {
+        "back_to_grid": 24.1,
+        "back_to_battery": 27.0,
+        "absorption": 28.8,
+        "float": 27.4
+      },
+      "loads_w": {
+        "hexa_pro_dry": 310.0,
+        "fan": 35.0,
+        "dc_bus_draw": 446.0
+      }
+    },
+    "tertiary_cistern_c4_3phase_pv": {
+      "planned_kwp": 3.0,
+      "topology": "6x 500 Wp (ou 7x 430 Wp) sur toit/talus citerne 40 m³ + 3 micro-onduleurs doubles équilibrés (1 000 W / phase)"
+    }
+  },
+  "water_and_agroecology": {
+    "rainwater_cistern": {
+      "capacity_m3": 40.0,
+      "position": "En surplomb (irrigation gravitaire PE Ø25 mm + surpresseur secouru sur ligne vitale EcoFlow)",
+      "potable_filtration_lowtech": "Filtre à gravité Doulton / British Berkefeld certifié NSF"
+    },
+    "ecological_pond": {
+      "area_m2": 4.5,
+      "liner": "EPDM Firestone 1.02 mm (3 paliers : 0-15, 30-40, fosse hors-gel 70-80 cm)"
+    },
+    "chantiers_2026_2031": [
+      {
+        "id": "C1",
+        "name": "Noue voirie 58 m² (enrochement, bâchage anti-Arundo donax, phytoremédiation — zéro comestible)"
+      },
+      {
+        "id": "C2",
+        "name": "Potager mi-ombre & Pergola bambou (vigne Fragola Nera + bacs surélevés)"
+      },
+      {
+        "id": "C3",
+        "name": "Restanque ensoleillée (vignes table < 1,20 m zéro ombre PV + Josta/cassis/framboisiers/mûriers)"
+      },
+      {
+        "id": "C4",
+        "name": "Cascade sous citerne 40 m³ : Solaire 3 kWc triphasé + Potager été plein soleil + Mare EPDM"
+      },
+      {
+        "id": "C5",
+        "name": "Forêt comestible sous chênes, silos à feuilles, biochar hors été, OLD élagage 2 m & Champignonnière"
+      },
+      {
+        "id": "C6",
+        "name": "Verger résilient zéro-bêchage (figuier, cerisier, abricotier, pommier, poirier, amandier tardif, grenadier, kaki) & Serre 9-18 m²"
+      }
+    ],
+    "myciculture": {
+      "shiitake": "Bûches chêne frais coupé reposé 2-3 sem, scellage cire abeille pure (zéro argile), horizontal sur pierres derrière citerne 40 m³",
+      "pleurote_jaune": "Pleurotus citrinopileatus (20 chevilles sur paille pasteurisée en seau 5-10 L, incubation chauffée 20-24 °C hors cave froide)",
+      "cepe_des_pins": "Boletus pinophilus (inoculation mars-avril 2027 sous grand pin côté pelouse, terreau acide)",
+      "strophaire": "Stropharia rugosoannulata (lasagne BRF feuillus 4 m² sous chênes)"
+    }
+  },
+  "electricity_production": {
+    "grid_topology": "Triphasé 400V / 230V + Compteur Linky (somme algébrique vectorielle L1+L2+L3)",
+    "generators": [
+      {
+        "id": "pv_ecoflow_stream_sw60",
+        "name": "Champ Solaire Principal EcoFlow (4×500 Wp — 60° Sud-Ouest)",
+        "installed_kwp": 2.0,
+        "expandable_kwp": 5.0,
+        "tilt_deg": 60.0,
+        "azimuth_deg": 225.0,
+        "system_efficiency": 0.88,
+        "shading_factor": 0.97,
+        "target_bus": "EcoFlow STREAM 5000 (4 MPPT < 60 V)",
+        "phase_injection": "L1 (bridé 800 W prise / 3 000 W coffret secours)"
+      },
+      {
+        "id": "pv_atelier_ecoworthy_ground",
+        "name": "Champ Solaire Atelier Au Sol (4 panneaux — Sud-Sud-Ouest, ombrage olivier)",
+        "installed_kwp": 1.6,
+        "expandable_kwp": 2.4,
+        "tilt_deg": 35.0,
+        "azimuth_deg": 205.0,
+        "system_efficiency": 0.84,
+        "shading_factor": 0.82,
+        "target_bus": "Onduleur Hybride ECO-WORTHY 3000W 24V (MPPT 60A)",
+        "phase_injection": "Îloté Atelier 30 m² (HEXA Pro + Brassage)"
+      },
+      {
+        "id": "pv_citerne_c4_triphase",
+        "name": "Champ Chantier C4 Toit/Talus Citerne 40 m³ (6×500 Wp — Micro-onduleurs 3~)",
+        "installed_kwp": 3.0,
+        "expandable_kwp": 3.0,
+        "tilt_deg": 30.0,
+        "azimuth_deg": 200.0,
+        "system_efficiency": 0.87,
+        "shading_factor": 0.98,
+        "target_bus": "3× Micro-onduleurs doubles équilibrés (1 000 W / phase)",
+        "phase_injection": "L1 + L2 + L3 équilibré",
+        "active_by_default": false
+      }
+    ]
+  },
+  "dhw_ecs": {
+    "name": "Ballon Eau Chaude Sanitaire (ECS 200 L — Stockage Calorifique)",
+    "volume_liters": 200.0,
+    "power_electric_kw": 2.2,
+    "target_temp_c": 55.0,
+    "legionella_min_c": 50.0,
+    "cold_inlet_temp_c": 13.5,
+    "standing_loss_w_per_k": 1.45,
+    "thermal_capacity_kwh": 9.65
+  },
+  "water_consumption_model": {
+    "occupants_default": 3,
+    "domestic_profiles_l_per_person_day": {
+      "showers_hygiene_ecs": 45.0,
+      "drinking_cooking_doulton_nsf": 6.0,
+      "wc_flushing": 28.0,
+      "washing_machine_dishwasher_hc": 21.0
+    },
+    "rainwater_cistern_40m3": {
+      "capacity_liters": 40000.0,
+      "roof_catchment_area_m2": 200.0,
+      "runoff_efficiency": 0.85,
+      "booster_pump_w": 650.0,
+      "booster_daily_kwh": 0.4,
+      "uses_fed_by_cistern": [
+        "Irrigation gravitaire Chantiers C2, C3, C4, C5, C6 (PE Ø25 mm)",
+        "Appoint mare écologique EPDM (3–6 m²)",
+        "Appoint WC / lavage extérieur (surpresseur secouru EcoFlow)"
+      ]
+    },
+    "condensate_recovery": {
+      "hexa_pro_dry_l_per_h": 0.15,
+      "daikin_defrost_winter_l_per_day": 6.5
+    }
+  },
+  "electricity_cistern": {
+    "name": "Citerne d'Électricité Unifiée Berre-les-Alpes",
+    "total_electrical_usable_kwh": 163.94,
+    "total_with_thermal_ecs_kwh": 173.59,
+    "tiers": [
+      {
+        "tier": 1,
+        "id": "ecoflow_stream_5000_lfp",
+        "name": "Étage 1 — Batterie Maison EcoFlow STREAM 5000 (LiFePO4)",
+        "gross_kwh": 5.024,
+        "usable_kwh": 4.5,
+        "max_charge_w": 2500,
+        "max_discharge_grid_w": 800,
+        "max_discharge_offgrid_w": 3000,
+        "role": "Lissage quotidien triphasé Linky, effacement HP Rouge Tempo & secours instantané circuits vitaux"
+      },
+      {
+        "tier": 2,
+        "id": "ecoworthy_atelier_24v_pb",
+        "name": "Étage 2 — Parc Atelier 24 V (2× PowerBattery 130 Ah Plomb C20)",
+        "gross_kwh": 2.52,
+        "usable_kwh": 1.26,
+        "max_charge_w": 1440,
+        "max_discharge_offgrid_w": 1200,
+        "role": "Tampon diurne (DoD max 50 % = 24,1 V) dédié à HEXA Pro R290 + Brassage & Métrologie Cave"
+      },
+      {
+        "tier": 3,
+        "id": "outlander_phev_traction",
+        "name": "Étage 3 — Batterie Mobile Mitsubishi Outlander PHEV (V2L / Tampon 48 V)",
+        "gross_kwh": 18.0,
+        "usable_kwh": 14.0,
+        "max_charge_w": 3680,
+        "max_discharge_v2l_w": 1500,
+        "max_discharge_mppt4_buffer_w": 750,
+        "role": "Puits d absorption des surplus PV via Shelly Pro 1PM (6A/8A/10A) & transfert nocturne/secours via Mean Well 48 V"
+      },
+      {
+        "tier": 4,
+        "id": "sp98_atkinson_strategic",
+        "name": "Étage 4 — Réserve Stratégique 60 L SP98 (Cycle Atkinson 2,4 L Batch)",
+        "gross_kwh_thermal": 534.0,
+        "usable_kwh": 144.18,
+        "conversion_efficiency": 0.27,
+        "max_discharge_mppt4_buffer_w": 750,
+        "role": "Micro-cogénération électrique par sessions Batch de 5h30 (65 jours d autonomie vitale à 0 soleil)"
+      }
+    ]
+  }
+};
+    let YEAR_SIM = {"hypotheses": {"heated_area_m2": 178.0, "ubat_w_m2_k": 0.72, "heating_setpoint_c": 20.5, "cooling_setpoint_c": 25.0, "occupants": 3, "west_shutters_auto": true, "ecoflow_pv_kwp": 2.0, "atelier_pv_kwp": 1.6, "citerne_c4_pv_kwp": 0.0, "ecoflow_battery_kwh": 5.024, "ev_daily_km": 28.0, "cistern_capacity_m3": 40.0, "cistern_initial_m3": 34.0, "roof_catchment_m2": 200.0, "annual_rain_factor": 1.0, "mulching_drip_efficiency": 0.78, "wc_on_rainwater": true, "pool_cover_auto": true, "potager_m2": 85.0, "greenhouse_m2": 12.0, "orchard_trees_count": 12, "olive_trees_count": 18, "agro_maturity_year": 3}, "annual_kpis": {"food_total_kg": 630.5, "food_vegetables_kg": 313.5, "food_fruits_berries_kg": 227.7, "food_mushrooms_tubers_kg": 70.5, "olive_oil_liters": 18.7, "food_produce_autonomy_pct": 100.0, "food_bio_market_value_eur": 3204.0, "water_rain_harvest_m3": 149.6, "water_cistern_used_m3": 79.4, "water_cistern_min_summer_m3": 4.6, "water_cistern_overflow_m3": 64.2, "water_mains_m3": 98.3, "water_autonomy_pct": 44.7, "pv_production_kwh": 4734.0, "elec_consumption_kwh": 11846.0, "elec_self_consumed_kwh": 4432.0, "grid_import_kwh": 7414.0, "elec_autonomy_pct": 37.4, "tempo_annual_bill_eur": 1186.0, "tempo_annual_savings_eur": 1268.0, "heating_annual_kwh_th": 8964.0, "passive_solar_annual_kwh_th": 6683.0, "cooling_annual_kwh_th": 249.0, "hvac_electric_annual_kwh": 2810.0}, "seasons_summary": [{"season": "Hiver (Déc–Fév)", "food_kg": 51.5, "rain_harvest_m3": 40.1, "cistern_min_m3": 40.0, "pv_kwh": 894.0, "cons_elec_kwh": 3522.0, "heating_kwh_th": 5691.0, "cooling_kwh_th": 0.0, "tempo_bill_eur": 462.0}, {"season": "Printemps (Mar–Mai)", "food_kg": 91.3, "rain_harvest_m3": 35.4, "cistern_min_m3": 40.0, "pv_kwh": 1284.0, "cons_elec_kwh": 2662.0, "heating_kwh_th": 1754.0, "cooling_kwh_th": 0.0, "tempo_bill_eur": 227.0}, {"season": "Été (Juin–Août)", "food_kg": 285.5, "rain_harvest_m3": 12.6, "cistern_min_m3": 4.6, "pv_kwh": 1486.0, "cons_elec_kwh": 2884.0, "heating_kwh_th": 0.0, "cooling_kwh_th": 249.0, "tempo_bill_eur": 218.0}, {"season": "Automne (Sep–Nov)", "food_kg": 202.3, "rain_harvest_m3": 61.5, "cistern_min_m3": 13.1, "pv_kwh": 1070.0, "cons_elec_kwh": 2778.0, "heating_kwh_th": 1520.0, "cooling_kwh_th": 0.0, "tempo_bill_eur": 280.0}], "monthly": [{"month_index": 1, "month": "Jan", "climate": {"temp_mean_c": 6.8, "rain_mm": 82.0, "sun_hours": 158}, "food": {"total_kg": 14.4, "vegetables_sun_shade_gh_kg": 5.9, "fruits_berries_kg": 0.0, "mushrooms_tubers_kg": 8.5, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 40.0, "cistern_fill_pct": 100.0, "rain_harvest_m3": 13.94, "garden_irrigation_m3": 0.0, "cistern_used_m3": 2.6, "overflow_to_pond_m3": 5.34, "mains_water_m3": 7.28}, "electricity": {"pv_total_kwh": 295.7, "pv_ecoflow_60sw_kwh": 196.0, "pv_atelier_kwh": 99.7, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 1267.8, "self_consumed_kwh": 276.9, "grid_import_kwh": 990.9, "tempo_bill_eur": 170.4, "baseline_no_twin_eur": 339.8}, "heating_calorific": {"envelope_heat_loss_kwh_th": 3331.7, "passive_solar_gain_kwh_th": 909.6, "active_heating_daikin_kwh_th": 2109.6, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 660.9, "daikin_cop_avg": 3.33}}, {"month_index": 2, "month": "Fév", "climate": {"temp_mean_c": 7.6, "rain_mm": 64.0, "sun_hours": 165}, "food": {"total_kg": 14.7, "vegetables_sun_shade_gh_kg": 7.2, "fruits_berries_kg": 0.0, "mushrooms_tubers_kg": 7.5, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 40.0, "cistern_fill_pct": 100.0, "rain_harvest_m3": 10.88, "garden_irrigation_m3": 0.0, "cistern_used_m3": 2.35, "overflow_to_pond_m3": 8.53, "mains_water_m3": 6.77}, "electricity": {"pv_total_kwh": 324.8, "pv_ecoflow_60sw_kwh": 208.0, "pv_atelier_kwh": 116.8, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 1035.8, "self_consumed_kwh": 304.1, "grid_import_kwh": 731.7, "tempo_bill_eur": 125.9, "baseline_no_twin_eur": 277.6}, "heating_calorific": {"envelope_heat_loss_kwh_th": 2833.5, "passive_solar_gain_kwh_th": 965.3, "active_heating_daikin_kwh_th": 1586.0, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 488.3, "daikin_cop_avg": 3.42}}, {"month_index": 3, "month": "Mar", "climate": {"temp_mean_c": 10.4, "rain_mm": 68.0, "sun_hours": 210}, "food": {"total_kg": 18.8, "vegetables_sun_shade_gh_kg": 14.3, "fruits_berries_kg": 0.0, "mushrooms_tubers_kg": 4.5, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 40.0, "cistern_fill_pct": 100.0, "rain_harvest_m3": 11.56, "garden_irrigation_m3": 0.0, "cistern_used_m3": 2.6, "overflow_to_pond_m3": 8.96, "mains_water_m3": 7.91}, "electricity": {"pv_total_kwh": 409.3, "pv_ecoflow_60sw_kwh": 244.0, "pv_atelier_kwh": 165.3, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 901.3, "self_consumed_kwh": 383.2, "grid_import_kwh": 518.0, "tempo_bill_eur": 89.1, "baseline_no_twin_eur": 241.5}, "heating_calorific": {"envelope_heat_loss_kwh_th": 2456.2, "passive_solar_gain_kwh_th": 1132.4, "active_heating_daikin_kwh_th": 1011.3, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 297.8, "daikin_cop_avg": 3.75}}, {"month_index": 4, "month": "Avr", "climate": {"temp_mean_c": 13.1, "rain_mm": 78.0, "sun_hours": 225}, "food": {"total_kg": 27.9, "vegetables_sun_shade_gh_kg": 22.6, "fruits_berries_kg": 0.3, "mushrooms_tubers_kg": 5.0, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 40.0, "cistern_fill_pct": 100.0, "rain_harvest_m3": 13.26, "garden_irrigation_m3": 0.58, "cistern_used_m3": 3.1, "overflow_to_pond_m3": 10.16, "mains_water_m3": 8.07}, "electricity": {"pv_total_kwh": 418.3, "pv_ecoflow_60sw_kwh": 232.0, "pv_atelier_kwh": 186.3, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 877.7, "self_consumed_kwh": 391.7, "grid_import_kwh": 486.0, "tempo_bill_eur": 71.0, "baseline_no_twin_eur": 136.0}, "heating_calorific": {"envelope_heat_loss_kwh_th": 1741.5, "passive_solar_gain_kwh_th": 905.6, "active_heating_daikin_kwh_th": 533.5, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 137.7, "daikin_cop_avg": 4.06}}, {"month_index": 5, "month": "Mai", "climate": {"temp_mean_c": 17.2, "rain_mm": 62.0, "sun_hours": 265}, "food": {"total_kg": 44.6, "vegetables_sun_shade_gh_kg": 29.3, "fruits_berries_kg": 11.8, "mushrooms_tubers_kg": 3.5, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 40.0, "cistern_fill_pct": 100.0, "rain_harvest_m3": 10.54, "garden_irrigation_m3": 5.66, "cistern_used_m3": 8.26, "overflow_to_pond_m3": 2.28, "mains_water_m3": 8.92}, "electricity": {"pv_total_kwh": 456.4, "pv_ecoflow_60sw_kwh": 236.0, "pv_atelier_kwh": 220.4, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 883.1, "self_consumed_kwh": 427.4, "grid_import_kwh": 455.8, "tempo_bill_eur": 66.5, "baseline_no_twin_eur": 136.9}, "heating_calorific": {"envelope_heat_loss_kwh_th": 802.5, "passive_solar_gain_kwh_th": 417.3, "active_heating_daikin_kwh_th": 208.7, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 52.5, "daikin_cop_avg": 4.53}}, {"month_index": 6, "month": "Juin", "climate": {"temp_mean_c": 21.4, "rain_mm": 34.0, "sun_hours": 305}, "food": {"total_kg": 76.6, "vegetables_sun_shade_gh_kg": 43.1, "fruits_berries_kg": 32.0, "mushrooms_tubers_kg": 1.5, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 32.07, "cistern_fill_pct": 80.2, "rain_harvest_m3": 5.78, "garden_irrigation_m3": 11.19, "cistern_used_m3": 13.71, "overflow_to_pond_m3": 0.0, "mains_water_m3": 9.2}, "electricity": {"pv_total_kwh": 476.8, "pv_ecoflow_60sw_kwh": 238.0, "pv_atelier_kwh": 238.8, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 886.2, "self_consumed_kwh": 446.4, "grid_import_kwh": 439.8, "tempo_bill_eur": 64.2, "baseline_no_twin_eur": 137.4}, "heating_calorific": {"envelope_heat_loss_kwh_th": 0.0, "passive_solar_gain_kwh_th": 0.0, "active_heating_daikin_kwh_th": 0.0, "active_cooling_kwh_th": 40.8, "hvac_electric_kwh": 16.9, "daikin_cop_avg": 4.7}}, {"month_index": 7, "month": "Juil", "climate": {"temp_mean_c": 24.3, "rain_mm": 16.0, "sun_hours": 342}, "food": {"total_kg": 103.7, "vegetables_sun_shade_gh_kg": 63.3, "fruits_berries_kg": 39.4, "mushrooms_tubers_kg": 1.0, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 16.37, "cistern_fill_pct": 40.9, "rain_harvest_m3": 2.72, "garden_irrigation_m3": 15.82, "cistern_used_m3": 18.42, "overflow_to_pond_m3": 0.0, "mains_water_m3": 9.93}, "electricity": {"pv_total_kwh": 513.2, "pv_ecoflow_60sw_kwh": 256.0, "pv_atelier_kwh": 257.2, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 1001.1, "self_consumed_kwh": 480.5, "grid_import_kwh": 520.6, "tempo_bill_eur": 76.0, "baseline_no_twin_eur": 155.2}, "heating_calorific": {"envelope_heat_loss_kwh_th": 0.0, "passive_solar_gain_kwh_th": 0.0, "active_heating_daikin_kwh_th": 0.0, "active_cooling_kwh_th": 107.4, "hvac_electric_kwh": 56.1, "daikin_cop_avg": 4.7}}, {"month_index": 8, "month": "Août", "climate": {"temp_mean_c": 24.1, "rain_mm": 24.0, "sun_hours": 315}, "food": {"total_kg": 105.2, "vegetables_sun_shade_gh_kg": 59.9, "fruits_berries_kg": 43.8, "mushrooms_tubers_kg": 1.5, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 4.57, "cistern_fill_pct": 11.4, "rain_harvest_m3": 4.08, "garden_irrigation_m3": 13.28, "cistern_used_m3": 15.88, "overflow_to_pond_m3": 0.0, "mains_water_m3": 9.61}, "electricity": {"pv_total_kwh": 495.5, "pv_ecoflow_60sw_kwh": 262.0, "pv_atelier_kwh": 233.5, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 996.2, "self_consumed_kwh": 464.0, "grid_import_kwh": 532.2, "tempo_bill_eur": 77.7, "baseline_no_twin_eur": 154.4}, "heating_calorific": {"envelope_heat_loss_kwh_th": 0.0, "passive_solar_gain_kwh_th": 0.0, "active_heating_daikin_kwh_th": 0.0, "active_cooling_kwh_th": 101.1, "hvac_electric_kwh": 54.4, "daikin_cop_avg": 4.7}}, {"month_index": 9, "month": "Sep", "climate": {"temp_mean_c": 19.8, "rain_mm": 78.0, "sun_hours": 242}, "food": {"total_kg": 88.2, "vegetables_sun_shade_gh_kg": 37.0, "fruits_berries_kg": 45.7, "mushrooms_tubers_kg": 5.5, "olive_oil_liters": 0.0}, "water": {"cistern_end_m3": 13.06, "cistern_fill_pct": 32.7, "rain_harvest_m3": 13.26, "garden_irrigation_m3": 2.25, "cistern_used_m3": 4.77, "overflow_to_pond_m3": 0.0, "mains_water_m3": 8.38}, "electricity": {"pv_total_kwh": 434.3, "pv_ecoflow_60sw_kwh": 248.0, "pv_atelier_kwh": 186.3, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 850.6, "self_consumed_kwh": 406.6, "grid_import_kwh": 443.9, "tempo_bill_eur": 64.8, "baseline_no_twin_eur": 131.8}, "heating_calorific": {"envelope_heat_loss_kwh_th": 0.0, "passive_solar_gain_kwh_th": 0.0, "active_heating_daikin_kwh_th": 0.0, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 6.2, "daikin_cop_avg": 4.7}}, {"month_index": 10, "month": "Oct", "climate": {"temp_mean_c": 15.4, "rain_mm": 136.0, "sun_hours": 188}, "food": {"total_kg": 63.6, "vegetables_sun_shade_gh_kg": 18.1, "fruits_berries_kg": 30.8, "mushrooms_tubers_kg": 9.5, "olive_oil_liters": 5.2}, "water": {"cistern_end_m3": 33.58, "cistern_fill_pct": 83.9, "rain_harvest_m3": 23.12, "garden_irrigation_m3": 0.0, "cistern_used_m3": 2.6, "overflow_to_pond_m3": 0.0, "mains_water_m3": 7.86}, "electricity": {"pv_total_kwh": 349.8, "pv_ecoflow_60sw_kwh": 212.0, "pv_atelier_kwh": 137.8, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 882.7, "self_consumed_kwh": 327.5, "grid_import_kwh": 555.2, "tempo_bill_eur": 81.1, "baseline_no_twin_eur": 136.8}, "heating_calorific": {"envelope_heat_loss_kwh_th": 1240.3, "passive_solar_gain_kwh_th": 644.9, "active_heating_daikin_kwh_th": 322.5, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 81.0, "daikin_cop_avg": 4.32}}, {"month_index": 11, "month": "Nov", "climate": {"temp_mean_c": 10.5, "rain_mm": 148.0, "sun_hours": 152}, "food": {"total_kg": 50.5, "vegetables_sun_shade_gh_kg": 7.2, "fruits_berries_kg": 19.2, "mushrooms_tubers_kg": 12.0, "olive_oil_liters": 12.1}, "water": {"cistern_end_m3": 40.0, "cistern_fill_pct": 100.0, "rain_harvest_m3": 25.16, "garden_irrigation_m3": 0.0, "cistern_used_m3": 2.52, "overflow_to_pond_m3": 16.22, "mains_water_m3": 7.15}, "electricity": {"pv_total_kwh": 286.3, "pv_ecoflow_60sw_kwh": 184.0, "pv_atelier_kwh": 102.3, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 1044.9, "self_consumed_kwh": 268.1, "grid_import_kwh": 776.8, "tempo_bill_eur": 133.6, "baseline_no_twin_eur": 280.0}, "heating_calorific": {"envelope_heat_loss_kwh_th": 2353.4, "passive_solar_gain_kwh_th": 853.9, "active_heating_daikin_kwh_th": 1197.1, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 345.5, "daikin_cop_avg": 3.76}}, {"month_index": 12, "month": "Déc", "climate": {"temp_mean_c": 7.5, "rain_mm": 90.0, "sun_hours": 148}, "food": {"total_kg": 22.4, "vegetables_sun_shade_gh_kg": 5.6, "fruits_berries_kg": 4.8, "mushrooms_tubers_kg": 10.5, "olive_oil_liters": 1.4}, "water": {"cistern_end_m3": 40.0, "cistern_fill_pct": 100.0, "rain_harvest_m3": 15.3, "garden_irrigation_m3": 0.0, "cistern_used_m3": 2.6, "overflow_to_pond_m3": 12.7, "mains_water_m3": 7.23}, "electricity": {"pv_total_kwh": 273.2, "pv_ecoflow_60sw_kwh": 184.0, "pv_atelier_kwh": 89.2, "pv_citerne_c4_kwh": 0.0, "consumption_total_kwh": 1218.7, "self_consumed_kwh": 255.8, "grid_import_kwh": 962.8, "tempo_bill_eur": 165.6, "baseline_no_twin_eur": 326.6}, "heating_calorific": {"envelope_heat_loss_kwh_th": 3161.4, "passive_solar_gain_kwh_th": 853.9, "active_heating_daikin_kwh_th": 1995.0, "active_cooling_kwh_th": 0.0, "hvac_electric_kwh": 612.4, "daikin_cop_avg": 3.41}}]};
+    const MONTHS_FULL = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+
+    // UI Drawers & Modals
+    const hypDrawer = document.getElementById('hyp-drawer');
+    const plansModal = document.getElementById('plans-modal');
+    document.getElementById('btn-hyp').addEventListener('click', () => {
+      hypDrawer.classList.toggle('open');
+      document.getElementById('btn-hyp').classList.toggle('active', hypDrawer.classList.contains('open'));
+    });
+    document.getElementById('btn-close-hyp').addEventListener('click', () => {
+      hypDrawer.classList.remove('open');
+      document.getElementById('btn-hyp').classList.remove('active');
+    });
+    document.getElementById('btn-plans').addEventListener('click', () => {
+      plansModal.classList.toggle('open');
+      document.getElementById('btn-plans').classList.toggle('active', plansModal.classList.contains('open'));
+    });
+    document.getElementById('btn-close-plans').addEventListener('click', () => {
+      plansModal.classList.remove('open');
+      document.getElementById('btn-plans').classList.remove('active');
+    });
+    document.querySelectorAll('.pbtn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.pbtn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById('plan-viewer-img').src = b.dataset.img;
+        document.getElementById('plan-viewer-cap').textContent = b.dataset.cap;
+      });
+    });
+
+    document.querySelectorAll('.stab').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.stab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.spane').forEach(p => p.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById(b.dataset.spane).classList.add('active');
+      });
+    });
+
+    // =========================================================================
+    // THREE.JS HOLOGRAPHIC + SATELLITE ORTHOPHOTO 3D DIGITAL TWIN
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040811);
+    scene.fog = new THREE.FogExp2(0x040811, 0.0038);
+
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 650);
+    camera.position.set(-44, 36, 44);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(-6, 0.5, 2);
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.minDistance = 10;
+    controls.maxDistance = 190;
+    controls.enableDamping = true;
+
+    const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x1e3a2f, 0.6);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.3);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    const dCam = 68;
+    sunLight.shadow.camera.left = -dCam; sunLight.shadow.camera.right = dCam;
+    sunLight.shadow.camera.top = dCam; sunLight.shadow.camera.bottom = -dCam;
+    scene.add(sunLight);
+
+    // Futuristic Holographic Polar Reference Grid underneath terrain
+    const polarGrid = new THREE.PolarGridHelper(85, 16, 8, 64, 0x00f0ff, 0x0c4a6e);
+    polarGrid.position.set(-12, -23.5, 8);
+    polarGrid.material.transparent = true;
+    polarGrid.material.opacity = 0.25;
+    scene.add(polarGrid);
+
+    const Z_REF = TWIN_MODEL.location.elevation_m;
+    const tg = TWIN_MODEL.geometry.terrain_grid;
+    const zGrid = Array.from({ length: tg.ny }, () => new Array(tg.nx).fill(0));
+    tg.points.forEach(p => { zGrid[p.iy][p.ix] = p.z - Z_REF; });
+
+    function terrainHeight(xEast, yNorth) {
+      const fx = Math.max(0, Math.min(tg.nx - 1.001, ((xEast - tg.x_min) / (tg.x_max - tg.x_min)) * (tg.nx - 1)));
+      const fy = Math.max(0, Math.min(tg.ny - 1.001, ((yNorth - tg.y_min) / (tg.y_max - tg.y_min)) * (tg.ny - 1)));
+      const i0 = Math.floor(fx), j0 = Math.floor(fy);
+      const tx = fx - i0, ty = fy - j0;
+      const raw = (1 - tx) * (1 - ty) * zGrid[j0][i0] + tx * (1 - ty) * zGrid[j0][i0 + 1]
+                + (1 - tx) * ty * zGrid[j0 + 1][i0] + tx * ty * zGrid[j0 + 1][i0 + 1];
+      if (xEast > -11 && xEast < 14 && yNorth > -15 && yNorth < 15) return 0.0;
+      if (xEast >= -26 && xEast <= -11 && yNorth > -15 && yNorth < 11) return -1.6;
+      return raw;
+    }
+
+    // LiDAR Restanques Terrain Mesh + Holographic Wireframe overlay
+    const terrainGeo = new THREE.PlaneGeometry(110, 80, 88, 64);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const posAttr = terrainGeo.attributes.position;
+    const tColors = [];
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i) - 20.0;
+      const z = posAttr.getZ(i) + 10.0;
+      posAttr.setX(i, x); posAttr.setZ(i, z);
+      const yNorth = -z;
+      const hSmooth = terrainHeight(x, yNorth);
+      const hRest = (x < -25) ? Math.round(hSmooth * 0.65) / 0.65 * 0.55 + hSmooth * 0.45 : hSmooth;
+      posAttr.setY(i, hRest);
+      const tNorm = Math.max(0, Math.min(1, (hRest + 22) / 30));
+      tColors.push(0.08 + 0.12 * tNorm, 0.20 + 0.16 * tNorm, 0.16 + 0.10 * tNorm);
+    }
+    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(tColors, 3));
+    terrainGeo.computeVertexNormals();
+    const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    const terrainWire = new THREE.Mesh(
+      terrainGeo,
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.07 })
+    );
+    terrainWire.position.y = 0.03;
+    scene.add(terrainWire);
+
+    // REAL RECTIFIED SATELLITE ORTHOPHOTO TEXTURE MAPPED ONTO THE 3D TERRAIN!
+    // Bounds: X_east in [-30..+16] (width 46m, center -7m), Y_north in [-36..+16] (height 52m, center -10m -> Z = +10m)
+    const orthoGeo = new THREE.PlaneGeometry(46, 52, 46, 52);
+    orthoGeo.rotateX(-Math.PI / 2);
+    const oPos = orthoGeo.attributes.position;
+    for (let i = 0; i < oPos.count; i++) {
+      const wx = oPos.getX(i) - 7.0;
+      const wz = oPos.getZ(i) + 10.0;
+      oPos.setX(i, wx);
+      oPos.setZ(i, wz);
+      oPos.setY(i, terrainHeight(wx, -wz) + 0.08);
+    }
+    orthoGeo.computeVertexNormals();
+    const orthoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, transparent: true, opacity: 0.92 });
+    const orthoMesh = new THREE.Mesh(orthoGeo, orthoMat);
+    orthoMesh.receiveShadow = true;
+    scene.add(orthoMesh);
+    new THREE.TextureLoader().load('/assets/orthophoto_villa_pool.jpg', tex => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      orthoMat.map = tex;
+      orthoMat.needsUpdate = true;
+    });
+
+    // Glowing Cyan Parcel AK 5 Laser Boundary
+    const parcelPts = TWIN_MODEL.geometry.parcel_xy_m.map(([x, y]) => new THREE.Vector3(x, terrainHeight(x, y) + 0.45, -y));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(parcelPts), new THREE.LineBasicMaterial({ color: 0x00f0ff })));
+
+    function buildExtruded(xyPts, yBase, height, mat, edgesColor = 0x00f0ff) {
+      const shape = new THREE.Shape();
+      xyPts.forEach(([x, y], idx) => { if (idx === 0) shape.moveTo(x, y); else shape.lineTo(x, y); });
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = yBase;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      if (edgesColor) {
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(geo),
+          new THREE.LineBasicMaterial({ color: edgesColor, transparent: true, opacity: 0.45 })
+        );
+        mesh.add(edges);
+      }
+      return mesh;
+    }
+
+    // Multi-Level Architectural Villa Meshes (supports X-Ray Cutaway!)
+    const matCave = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.7, transparent: true, opacity: 0.95 });
+    const matAtelier = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.6, transparent: true, opacity: 0.95 });
+    const matVillaRdc = new THREE.MeshStandardMaterial({ color: 0xe7d3b8, roughness: 0.72, transparent: true, opacity: 0.96 });
+    const matVillaR1 = new THREE.MeshStandardMaterial({ color: 0xf1e3ce, roughness: 0.7, transparent: true, opacity: 0.96 });
+    const matRoof = new THREE.MeshStandardMaterial({ color: 0xb85838, roughness: 0.62, transparent: true, opacity: 0.98 });
+
+    // R-1 Cave 90 m2 + Atelier 30 m2 inside lower level
+    const caveMesh = buildExtruded(TWIN_MODEL.geometry.main_villa_xy_m, -2.6, 2.55, matCave, 0x38bdf8);
+    const atelierSubXY = [[-2.08, -10.29], [8.30, -7.06], [6.9, -2.5], [-3.37, -5.89]];
+    const atelierMesh = buildExtruded(atelierSubXY, -2.55, 2.5, matAtelier, 0xf59e0b);
+    const villaRdcMesh = buildExtruded(TWIN_MODEL.geometry.main_villa_xy_m, 0.0, 3.25, matVillaRdc, 0x00f0ff);
+    const upperWingXY = [[-6.51, 4.48], [3.69, 3.95], [4.77, 4.44], [2.40, 12.01], [-8.02, 8.83]];
+    const villaR1Mesh = buildExtruded(upperWingXY, 3.25, 2.75, matVillaR1, 0x00f0ff);
+    scene.add(caveMesh, atelierMesh, villaRdcMesh, villaR1Mesh);
+
+    function buildHippedRoof(cx, cy, w, l, angleDeg, yBase, ridgeH, mat) {
+      const grp = new THREE.Group();
+      const hw = w / 2, hl = l / 2, ins = Math.min(hw * 0.75, hl * 0.45);
+      const verts = new Float32Array([-hw,0,-hl, hw,0,-hl, hw,0,hl, -hw,0,hl, 0,ridgeH,-hl+ins, 0,ridgeH,hl-ins]);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      geo.setIndex([0,4,1, 1,4,5, 1,5,2, 2,5,3, 3,5,4, 3,4,0]);
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = true;
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.4 })));
+      grp.add(m);
+      grp.position.set(cx, yBase, -cy);
+      grp.rotation.y = THREE.MathUtils.degToRad(-(angleDeg - 180));
+      return grp;
+    }
+    const roofLower = buildHippedRoof(1.3, -2.5, 11.2, 15.8, 162.7, 3.25, 1.85, matRoof);
+    const roofUpper = buildHippedRoof(-2.1, 7.9, 11.2, 8.6, 162.7, 6.0, 1.75, matRoof);
+    scene.add(roofLower, roofUpper);
+
+    // Pool 12x6m, Terraces, Potagers C2/C3/C4, Citerne 40 m3, Solar Arrays & Outlander PHEV
+    const sf = TWIN_MODEL.geometry.satellite_features_xy_m;
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85, transparent: true, opacity: 0.65 });
+    scene.add(buildExtruded(sf.pool_deck, -1.62, 0.25, stoneMat, 0x38bdf8));
+    const poolWaterMesh = buildExtruded(
+      sf.pool_water, -1.52, 0.28,
+      new THREE.MeshStandardMaterial({ color: 0x00e5ff, roughness: 0.1, transparent: true, opacity: 0.85 }),
+      0x00f0ff
+    );
+    const poolCoverMesh = buildExtruded(sf.pool_water, -1.22, 0.05, new THREE.MeshStandardMaterial({ color: 0x64748b }), 0x94a3b8);
+    scene.add(poolWaterMesh, poolCoverMesh);
+
+    // South Annex + EcoFlow 60° SW PV + Outlander PHEV
+    scene.add(buildExtruded(TWIN_MODEL.geometry.south_annex_xy_m, -5.2, 2.7, matVillaRdc, 0x10b981));
+    const pvMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x0ea5e9, emissiveIntensity: 0.22, roughness: 0.2, metalness: 0.6 });
+    const ecoPvGroup = new THREE.Group();
+    const ecoPanel = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 2.2), pvMat);
+    ecoPanel.rotation.x = THREE.MathUtils.degToRad(60);
+    ecoPvGroup.add(ecoPanel);
+    ecoPvGroup.position.set(-9.0, terrainHeight(-9.0, -24.0) + 1.1, 24.0);
+    ecoPvGroup.rotation.y = THREE.MathUtils.degToRad(-45);
+    scene.add(ecoPvGroup);
+
+    const phevMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.85, 1.65, 4.7),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0xa855f7, emissiveIntensity: 0.18, metalness: 0.6, roughness: 0.3 })
+    );
+    phevMesh.position.set(-4.5, terrainHeight(-4.5, -31.0) + 0.85, 31.0);
+    phevMesh.rotation.y = THREE.MathUtils.degToRad(-18);
+    scene.add(phevMesh);
+
+    // Citerne 40 m3 + C4 PV + Holographic Potagers C2/C4 & Serre C6 zones!
+    const cisternX = 11.5, cisternY = 14.0, cBase = terrainHeight(cisternX, cisternY);
+    const cisternShell = new THREE.Mesh(
+      new THREE.BoxGeometry(4.6, 2.5, 3.6),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55 })
+    );
+    cisternShell.position.set(cisternX, cBase + 1.25, -cisternY);
+    cisternShell.add(new THREE.LineSegments(new THREE.EdgesGeometry(cisternShell.geometry), new THREE.LineBasicMaterial({ color: 0x00f0ff })));
+    const cisternWater3D = new THREE.Mesh(
+      new THREE.BoxGeometry(4.35, 2.3, 3.35),
+      new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0891b2, emissiveIntensity: 0.35, transparent: true, opacity: 0.82 })
+    );
+    cisternWater3D.position.set(cisternX, cBase + 1.15, -cisternY);
+    const c4PvMesh = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.12, 3.3), pvMat);
+    c4PvMesh.position.set(cisternX, cBase + 2.85, -cisternY);
+    c4PvMesh.rotation.x = THREE.MathUtils.degToRad(28);
+    c4PvMesh.visible = false;
+    scene.add(cisternShell, cisternWater3D, c4PvMesh);
+
+    // Glowing Agro-Ecology Potager Zones (C2 Pergola, C4 Sun Garden below Cistern, C6 Greenhouse)
+    const potagerMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.3, transparent: true, opacity: 0.55 });
+    const potagerC4 = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.25, 5.5), potagerMat);
+    potagerC4.position.set(5.5, terrainHeight(5.5, 17.5) + 0.2, -17.5);
+    const serreC6 = new THREE.Mesh(
+      new THREE.BoxGeometry(4.0, 2.1, 3.0),
+      new THREE.MeshStandardMaterial({ color: 0xa7f3d0, emissive: 0x10b981, emissiveIntensity: 0.2, transparent: true, opacity: 0.38 })
+    );
+    serreC6.position.set(-16.0, terrainHeight(-16.0, 15.0) + 1.05, -15.0);
+    serreC6.add(new THREE.LineSegments(new THREE.EdgesGeometry(serreC6.geometry), new THREE.LineBasicMaterial({ color: 0x10b981 })));
+    scene.add(potagerC4, serreC6);
+
+    // West Shutters
+    const westShuttersMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.2, 13.5), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    westShuttersMesh.position.set(-4.3, 1.4, 1.2);
+    westShuttersMesh.rotation.y = THREE.MathUtils.degToRad(17.3);
+    scene.add(westShuttersMesh);
+
+    // FUTURISTIC ANIMATED 3D FLOW PARTICLES (Solar/Elec in Amber/Green + Rainwater Gravity in Cyan)
+    const flowPaths = [
+      // Solar 60° SW -> EcoFlow Annex -> Villa RDC
+      { from: new THREE.Vector3(-9.0, terrainHeight(-9.0,-24.0)+1.5, 24.0), to: new THREE.Vector3(-12.5, -3.5, 26.5), color: 0xf59e0b },
+      { from: new THREE.Vector3(-12.5, -3.5, 26.5), to: new THREE.Vector3(-1.5, 1.5, 4.0), color: 0x10b981 },
+      // EcoFlow Annex -> Outlander PHEV
+      { from: new THREE.Vector3(-12.5, -3.5, 26.5), to: new THREE.Vector3(-4.5, terrainHeight(-4.5,-31.0)+1.0, 31.0), color: 0xa855f7 },
+      // Citerne 40 m3 -> Potager C4 & Serre C6 & Villa WC
+      { from: new THREE.Vector3(cisternX, cBase+1.0, -cisternY), to: new THREE.Vector3(5.5, terrainHeight(5.5,17.5)+0.4, -17.5), color: 0x00f0ff },
+      { from: new THREE.Vector3(cisternX, cBase+1.0, -cisternY), to: new THREE.Vector3(-16.0, terrainHeight(-16.0,15.0)+0.8, -15.0), color: 0x00f0ff },
+      { from: new THREE.Vector3(cisternX, cBase+1.0, -cisternY), to: new THREE.Vector3(2.0, 1.2, -5.0), color: 0x38bdf8 }
+    ];
+    const flowGroup = new THREE.Group();
+    const particles = [];
+    flowPaths.forEach(fp => {
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([fp.from, fp.to]);
+      flowGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: fp.color, transparent: true, opacity: 0.35 })));
+      for (let k = 0; k < 3; k++) {
+        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: fp.color }));
+        flowGroup.add(sp);
+        particles.push({ mesh: sp, from: fp.from, to: fp.to, t: k / 3 });
+      }
+    });
+    scene.add(flowGroup);
+
+    // Visual View Modes (Ortho 3D, X-Ray Cutaway, Thermal)
+    let currentVMode = 'ortho';
+    function applyViewMode(mode) {
+      currentVMode = mode;
+      if (mode === 'xray') {
+        // Explode/peel roof & make RDC translucent so R-1 Cave 90m2 + Atelier 30m2 glow clearly!
+        roofLower.position.y = 7.5;
+        roofUpper.position.y = 10.2;
+        matRoof.opacity = 0.25;
+        matVillaRdc.opacity = 0.28;
+        matVillaR1.opacity = 0.35;
+        orthoMat.opacity = 0.22;
+        camera.position.set(-26, 22, 26);
+      } else {
+        roofLower.position.y = 3.25;
+        roofUpper.position.y = 6.0;
+        matRoof.opacity = 0.96;
+        matVillaRdc.opacity = 0.96;
+        matVillaR1.opacity = 0.96;
+        orthoMat.opacity = document.getElementById('chk-ortho').checked ? 0.92 : 0.0;
+      }
+    }
+    document.querySelectorAll('.vmode').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vmode').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyViewMode(btn.dataset.vmode);
+        refreshRealtimeState();
+      });
+    });
+
+    // =========================================================================
+    // SVG CHART & RADIAL RING RENDERERS FOR THE 4 SEASONAL SIMULATIONS
+    // =========================================================================
+    function svgRing(pct, color, label, subText) {
+      const r = 23, c = 2 * Math.PI * r;
+      const dash = Math.max(0, Math.min(100, pct)) / 100 * c;
+      return `<div class="ring-card">
+        <svg viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="5" />
+          <circle cx="30" cy="30" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+            stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round"
+            transform="rotate(-90 30 30)" />
+          <text x="30" y="34" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800" font-family="monospace">${Math.round(pct)}%</text>
+        </svg>
+        <div class="ring-lbl">${label}</div>
+        <div class="ring-sub">${subText}</div>
+      </div>`;
+    }
+
+    function renderAnnualDashboard(sim) {
+      YEAR_SIM = sim;
+      const k = sim.annual_kpis;
+      const m = sim.monthly;
+      const hyp = sim.hypotheses;
+
+      document.getElementById('hyp-badge').textContent = `AN ${hyp.agro_maturity_year} • ${hyp.occupants} PERS • ${hyp.ecoflow_pv_kwp + hyp.citerne_c4_pv_kwp + 1.6} kWc`;
+
+      // Update 3D parametric geometry from hypotheses!
+      ecoPanel.scale.x = hyp.ecoflow_pv_kwp / 2.0;
+      c4PvMesh.visible = hyp.citerne_c4_pv_kwp > 0.5;
+      serreC6.visible = hyp.greenhouse_m2 > 0;
+      if (hyp.greenhouse_m2 > 0) serreC6.scale.x = hyp.greenhouse_m2 / 12.0;
+      potagerC4.scale.set(Math.sqrt(hyp.potager_m2 / 85.0), 1, Math.sqrt(hyp.potager_m2 / 85.0));
+
+      // 4 Radial Rings
+      document.getElementById('autonomy-rings').innerHTML =
+        svgRing(k.elec_autonomy_pct, '#f59e0b', 'Autonomie Élec', `${k.pv_production_kwh} kWh`) +
+        svgRing(k.water_autonomy_pct, '#00f0ff', 'Autonomie Eau', `${k.water_cistern_used_m3} m³`) +
+        svgRing(k.food_produce_autonomy_pct, '#10b981', 'Autonomie Potager', `${k.food_total_kg} kg`) +
+        svgRing(Math.min(100, Math.round(100 * k.passive_solar_annual_kwh_th / Math.max(1, k.heating_annual_kwh_th + k.passive_solar_annual_kwh_th))), '#f43f5e', 'Solaire Passif', `${k.heating_annual_kwh_th} kWh`);
+
+      const W = 435, H = 148, padL = 28, padR = 10, padB = 20, padT = 10;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const colW = plotW / 12;
+
+      // 1. FOOD CHART (Stacked Bars: Vegetables + Fruits + Mushrooms/Tubers)
+      document.getElementById('f-tot-kg').textContent = `${k.food_total_kg} kg`;
+      document.getElementById('f-val-eur').textContent = `${k.food_bio_market_value_eur} €`;
+      document.getElementById('f-oil-l').textContent = `${k.olive_oil_liters} L`;
+
+      const maxFood = Math.max(25, ...m.map(r => r.food.total_kg));
+      let foodBars = '';
+      m.forEach((r, i) => {
+        const x = padL + i * colW + 4, bw = colW - 8;
+        const h1 = (r.food.vegetables_sun_shade_gh_kg / maxFood) * plotH;
+        const h2 = (r.food.fruits_berries_kg / maxFood) * plotH;
+        const h3 = ((r.food.mushrooms_tubers_kg + r.food.olive_oil_liters) / maxFood) * plotH;
+        const y1 = padT + plotH - h1;
+        const y2 = y1 - h2;
+        const y3 = y2 - h3;
+        foodBars += `<rect x="${x}" y="${y1}" width="${bw}" height="${h1}" fill="#22c55e" rx="1.5"/>`;
+        foodBars += `<rect x="${x}" y="${y2}" width="${bw}" height="${h2}" fill="#f59e0b" rx="1.5"/>`;
+        foodBars += `<rect x="${x}" y="${y3}" width="${bw}" height="${h3}" fill="#a855f7" rx="1.5"/>`;
+        foodBars += `<text x="${x + bw/2}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${r.month}</text>`;
+      });
+      document.getElementById('chart-food-svg').innerHTML = `
+        <svg width="100%" viewBox="0 0 ${W} ${H}" style="background:rgba(4,9,18,0.75);border-radius:6px;">
+          <text x="4" y="${padT + 8}" fill="#7dd3fc" font-size="8.5" font-family="monospace">${Math.round(maxFood)}kg</text>
+          <text x="4" y="${padT + plotH}" fill="#64748b" font-size="8.5" font-family="monospace">0</text>
+          ${foodBars}
+        </svg>`;
+
+      document.getElementById('tbl-seasons-food').innerHTML = `
+        <tr><th>Saison</th><th class="num">Récolte</th><th>Cultures Phares Berre-les-Alpes</th></tr>
+        <tr><td>Hiver</td><td class="num">${sim.seasons_summary[0].food_kg} kg</td><td>Topinambours, mâche/épinards serre, Pleurote jaune (20°C)</td></tr>
+        <tr><td>Printemps</td><td class="num">${sim.seasons_summary[1].food_kg} kg</td><td>Pois, fèves, radis sous pergola C2, fraises Mara, Shiitake</td></tr>
+        <tr><td>Été</td><td class="num">${sim.seasons_summary[2].food_kg} kg</td><td>Tomates, courgettes Nice C4, baies C3, abricots, figues</td></tr>
+        <tr><td>Automne</td><td class="num">${sim.seasons_summary[3].food_kg} kg</td><td>Raisin Fragola, courges Trombetta, pommes, kakis, olives</td></tr>
+      `;
+
+      // 2. WATER 40 m3 CHART (Bars: Rain vs Draw + Cyan Curve: Cistern m3)
+      document.getElementById('w-harv-m3').textContent = `${k.water_rain_harvest_m3} m³`;
+      document.getElementById('w-min-m3').textContent = `${k.water_cistern_min_summer_m3} m³`;
+      document.getElementById('w-mains-m3').textContent = `${k.water_mains_m3} m³`;
+
+      const maxWM3 = Math.max(hyp.cistern_capacity_m3, 30);
+      let wSvg = '', linePts = [];
+      m.forEach((r, i) => {
+        const x = padL + i * colW + 3, bw = (colW - 8) / 2;
+        const hRain = Math.min(plotH, (r.water.rain_harvest_m3 / maxWM3) * plotH);
+        const hUse = Math.min(plotH, (r.water.cistern_used_m3 / maxWM3) * plotH);
+        wSvg += `<rect x="${x}" y="${padT + plotH - hRain}" width="${bw}" height="${hRain}" fill="rgba(56,189,248,0.65)" />`;
+        wSvg += `<rect x="${x + bw + 1}" y="${padT + plotH - hUse}" width="${bw}" height="${hUse}" fill="rgba(244,63,94,0.72)" />`;
+        wSvg += `<text x="${x + bw}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${r.month}</text>`;
+        const cy = padT + plotH - (r.water.cistern_end_m3 / maxWM3) * plotH;
+        linePts.push(`${x + bw},${cy.toFixed(1)}`);
+      });
+      document.getElementById('chart-water-svg').innerHTML = `
+        <svg width="100%" viewBox="0 0 ${W} ${H}" style="background:rgba(4,9,18,0.75);border-radius:6px;">
+          <text x="2" y="${padT + 8}" fill="#00f0ff" font-size="8.5" font-family="monospace">${maxWM3}m³</text>
+          <text x="4" y="${padT + plotH}" fill="#64748b" font-size="8.5" font-family="monospace">0</text>
+          ${wSvg}
+          <polyline fill="none" stroke="#00f0ff" stroke-width="2.5" points="${linePts.join(' ')}" />
+        </svg>`;
+
+      document.getElementById('tbl-seasons-water').innerHTML = `
+        <tr><th>Saison</th><th class="num">Pluie Toit</th><th class="num">Stock Min Citerne</th><th>État Hydrique</th></tr>
+        ${sim.seasons_summary.map(s => `<tr>
+          <td>${s.season.split(' ')[0]}</td>
+          <td class="num">+${s.rain_harvest_m3} m³</td>
+          <td class="num"><strong>${s.cistern_min_m3} m³</strong></td>
+          <td>${s.cistern_min_m3 < 5 ? '⚠️ Tension sécheresse' : (s.cistern_min_m3 > hyp.cistern_capacity_m3*0.8 ? '💧 Pleine + Mare EPDM' : '✅ Gravitaire nominal')}</td>
+        </tr>`).join('')}
+      `;
+
+      // 3. ELECTRICITY CHART (PV Production + Self-Consumed + Consumption Curve)
+      document.getElementById('e-yr-pv').textContent = `${k.pv_production_kwh} kWh`;
+      document.getElementById('e-yr-cons').textContent = `${k.elec_consumption_kwh} kWh`;
+      document.getElementById('e-yr-sav').textContent = `-${k.tempo_annual_savings_eur} €`;
+
+      const maxEl = Math.max(400, ...m.map(r => Math.max(r.electricity.pv_total_kwh, r.electricity.consumption_total_kwh)));
+      let eSvg = '', consPts = [];
+      m.forEach((r, i) => {
+        const x = padL + i * colW + 3, bw = (colW - 8) / 2;
+        const hPv = (r.electricity.pv_total_kwh / maxEl) * plotH;
+        const hSc = (r.electricity.self_consumed_kwh / maxEl) * plotH;
+        eSvg += `<rect x="${x}" y="${padT + plotH - hPv}" width="${bw}" height="${hPv}" fill="#f59e0b" />`;
+        eSvg += `<rect x="${x + bw + 1}" y="${padT + plotH - hSc}" width="${bw}" height="${hSc}" fill="#10b981" />`;
+        eSvg += `<text x="${x + bw}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${r.month}</text>`;
+        const cy = padT + plotH - (r.electricity.consumption_total_kwh / maxEl) * plotH;
+        consPts.push(`${x + bw},${cy.toFixed(1)}`);
+      });
+      document.getElementById('chart-elec-svg').innerHTML = `
+        <svg width="100%" viewBox="0 0 ${W} ${H}" style="background:rgba(4,9,18,0.75);border-radius:6px;">
+          <text x="2" y="${padT + 8}" fill="#f59e0b" font-size="8" font-family="monospace">${Math.round(maxEl)}</text>
+          ${eSvg}
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="${consPts.join(' ')}" />
+        </svg>`;
+
+      document.getElementById('tbl-seasons-elec').innerHTML = `
+        <tr><th>Saison</th><th class="num">Prod. PV</th><th class="num">Besoin Foyer</th><th class="num">Facture Tempo</th></tr>
+        ${sim.seasons_summary.map(s => `<tr>
+          <td>${s.season.split(' ')[0]}</td>
+          <td class="num" style="color:var(--amber);">${s.pv_kwh} kWh</td>
+          <td class="num">${s.cons_elec_kwh} kWh</td>
+          <td class="num"><strong>${s.tempo_bill_eur} €</strong></td>
+        </tr>`).join('')}
+      `;
+
+      // 4. HEATING & CALORIFIC 4-SEASON CHART
+      document.getElementById('h-yr-th').textContent = `${k.heating_annual_kwh_th}`;
+      document.getElementById('h-yr-sol').textContent = `${k.passive_solar_annual_kwh_th}`;
+      document.getElementById('h-yr-el').textContent = `${k.hvac_electric_annual_kwh}`;
+
+      const maxHt = Math.max(300, ...m.map(r => r.heating_calorific.active_heating_daikin_kwh_th + r.heating_calorific.passive_solar_gain_kwh_th));
+      let hSvg = '';
+      m.forEach((r, i) => {
+        const x = padL + i * colW + 4, bw = colW - 8;
+        const hAct = (r.heating_calorific.active_heating_daikin_kwh_th / maxHt) * plotH;
+        const hSol = (r.heating_calorific.passive_solar_gain_kwh_th / maxHt) * plotH;
+        const hCool = (r.heating_calorific.active_cooling_kwh_th / maxHt) * plotH;
+        const yAct = padT + plotH - hAct;
+        const ySol = yAct - hSol;
+        hSvg += `<rect x="${x}" y="${yAct}" width="${bw}" height="${hAct}" fill="#f43f5e" rx="1.5"/>`;
+        hSvg += `<rect x="${x}" y="${ySol}" width="${bw}" height="${hSol}" fill="#f59e0b" rx="1.5"/>`;
+        if (hCool > 1) {
+          hSvg += `<rect x="${x}" y="${padT + plotH - hCool}" width="${bw}" height="${hCool}" fill="#00f0ff" rx="1.5"/>`;
+        }
+        hSvg += `<text x="${x + bw/2}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${r.month}</text>`;
+      });
+      document.getElementById('chart-heat-svg').innerHTML = `
+        <svg width="100%" viewBox="0 0 ${W} ${H}" style="background:rgba(4,9,18,0.75);border-radius:6px;">
+          <text x="2" y="${padT + 8}" fill="#f43f5e" font-size="8" font-family="monospace">${Math.round(maxHt)}</text>
+          ${hSvg}
+        </svg>`;
+
+      document.getElementById('tbl-seasons-heat').innerHTML = `
+        <tr><th>Saison</th><th class="num">Chauffage PAC</th><th class="num">Froid / Puits Can.</th><th>Régime Thermique</th></tr>
+        ${sim.seasons_summary.map(s => `<tr>
+          <td>${s.season.split(' ')[0]}</td>
+          <td class="num" style="color:var(--rose);">${s.heating_kwh_th} kWh_th</td>
+          <td class="num" style="color:var(--cyan);">${s.cooling_kwh_th} kWh_th</td>
+          <td>${s.heating_kwh_th > 400 ? 'Daikin R32 + HEXA DRY' : (s.cooling_kwh_th > 80 ? 'Volets Ouest + Puits Cave' : 'Inertie passive 54 h')}</td>
+        </tr>`).join('')}
+      `;
+
+      // Sync 3D Cistern level with selected month!
+      const selMonthIdx = parseInt(document.getElementById('sl-month').value, 10) - 1;
+      const mWater = m[selMonthIdx].water;
+      const fillRatio = Math.max(0.05, mWater.cistern_fill_pct / 100.0);
+      cisternWater3D.scale.y = fillRatio;
+      cisternWater3D.position.y = cBase + 0.1 + 1.15 * fillRatio;
+    }
+
+    // Collect Hypotheses from Drawer and query /api/simulate-year
+    function getHypothesesParams() {
+      return {
+        potager_m2: document.getElementById('h-pot').value,
+        greenhouse_m2: document.getElementById('h-gh').value,
+        orchard_trees_count: document.getElementById('h-trees').value,
+        olive_trees_count: document.getElementById('h-olives').value,
+        agro_maturity_year: document.getElementById('h-mat').value,
+        cistern_capacity_m3: document.getElementById('h-cist').value,
+        roof_catchment_m2: document.getElementById('h-roof').value,
+        annual_rain_factor: document.getElementById('h-rainf').value,
+        mulching_drip_efficiency: (parseFloat(document.getElementById('h-mulch').value) / 100).toFixed(2),
+        ecoflow_pv_kwp: document.getElementById('h-pv').value,
+        citerne_c4_pv_kwp: document.getElementById('h-c4').checked ? 3.0 : 0.0,
+        ev_daily_km: document.getElementById('h-evkm').value,
+        heated_area_m2: document.getElementById('h-area').value,
+        ubat_w_m2_k: document.getElementById('h-ubat').value,
+        heating_setpoint_c: document.getElementById('h-hset').value,
+        occupants: document.getElementById('h-occ').value
+      };
+    }
+
+    function updateHypLabels() {
+      document.getElementById('h-lbl-pot').textContent = `${document.getElementById('h-pot').value} m²`;
+      document.getElementById('h-lbl-gh').textContent = `${document.getElementById('h-gh').value} m²`;
+      document.getElementById('h-lbl-trees').textContent = `${document.getElementById('h-trees').value} arbres`;
+      document.getElementById('h-lbl-olives').textContent = `${document.getElementById('h-olives').value} oliviers`;
+      const yr = document.getElementById('h-mat').value;
+      document.getElementById('h-lbl-mat').textContent = `Année ${yr} ${yr >= 3 ? '(Croisière)' : '(Montée)'}`;
+      document.getElementById('h-lbl-cist').textContent = `${document.getElementById('h-cist').value} m³`;
+      document.getElementById('h-lbl-roof').textContent = `${document.getElementById('h-roof').value} m²`;
+      const rf = parseFloat(document.getElementById('h-rainf').value);
+      document.getElementById('h-lbl-rainf').textContent = `${rf.toFixed(2)}× (${Math.round(880 * rf)} mm)`;
+      document.getElementById('h-lbl-mulch').textContent = `${document.getElementById('h-mulch').value} %`;
+      document.getElementById('h-lbl-pv').textContent = `${parseFloat(document.getElementById('h-pv').value).toFixed(1)} kWc`;
+      document.getElementById('h-lbl-evkm').textContent = `${document.getElementById('h-evkm').value} km/j`;
+      document.getElementById('h-lbl-area').textContent = `${document.getElementById('h-area').value} m²`;
+      document.getElementById('h-lbl-ubat').textContent = `${parseFloat(document.getElementById('h-ubat').value).toFixed(2)} W/m²K`;
+      document.getElementById('h-lbl-hset').textContent = `${parseFloat(document.getElementById('h-hset').value).toFixed(1)} °C`;
+      document.getElementById('h-lbl-occ').textContent = `${document.getElementById('h-occ').value} pers.`;
+    }
+
+    async function refreshAnnualSim() {
+      updateHypLabels();
+      if (!window.location.protocol.startsWith('http')) {
+        renderAnnualDashboard(YEAR_SIM);
+        return;
+      }
+      const q = new URLSearchParams(getHypothesesParams());
+      try {
+        const r = await fetch(`/api/simulate-year?${q.toString()}`);
+        if (r.ok) renderAnnualDashboard(await r.json());
+      } catch (_) {}
+    }
+
+    async function refreshRealtimeState() {
+      const hour = parseFloat(document.getElementById('sl-hour').value);
+      const month = parseInt(document.getElementById('sl-month').value, 10);
+      const temp = parseFloat(document.getElementById('sl-temp').value);
+      const shutters = parseFloat(document.getElementById('sl-shutters').value);
+      const cover = document.getElementById('chk-cover').checked;
+      const pvKwp = document.getElementById('h-pv').value;
+      const c4Pv = document.getElementById('h-c4').checked;
+      const hset = document.getElementById('h-hset').value;
+      const occ = document.getElementById('h-occ').value;
+
+      const hInt = Math.floor(hour), mInt = Math.round((hour - hInt) * 60);
+      const tStr = `${String(hInt).padStart(2,'0')}:${String(mInt).padStart(2,'0')}`;
+      document.getElementById('lbl-hour').textContent = tStr;
+      document.getElementById('lbl-month').textContent = MONTHS_FULL[month - 1];
+      document.getElementById('clock-readout').textContent = `${MONTHS_FULL[month - 1].slice(0,3).toUpperCase()} • ${tStr}`;
+      document.getElementById('lbl-temp').textContent = `${temp.toFixed(1)} °C`;
+      document.getElementById('lbl-shutters').textContent = `${shutters} %`;
+
+      poolCoverMesh.visible = cover;
+      flowGroup.visible = document.getElementById('chk-particles').checked;
+      if (currentVMode !== 'xray') {
+        orthoMat.opacity = document.getElementById('chk-ortho').checked ? 0.92 : 0.0;
+      }
+      westShuttersMesh.scale.y = Math.max(0.06, shutters / 100);
+      westShuttersMesh.position.y = 2.45 - 1.1 * (shutters / 100);
+
+      // Sync 3D water tank level to selected month in YEAR_SIM
+      if (YEAR_SIM && YEAR_SIM.monthly) {
+        const fillRatio = Math.max(0.05, YEAR_SIM.monthly[month - 1].water.cistern_fill_pct / 100.0);
+        cisternWater3D.scale.y = fillRatio;
+        cisternWater3D.position.y = cBase + 0.1 + 1.15 * fillRatio;
+      }
+
+      if (!window.location.protocol.startsWith('http')) return;
+      try {
+        const q = new URLSearchParams({ hour, month, temp, shutters, cover, pv_kwp: pvKwp, c4_pv: c4Pv, setpoint: hset, occupants: occ });
+        const r = await fetch(`/api/state?${q.toString()}`);
+        if (!r.ok) return;
+        const snap = await r.json();
+
+        const sol = snap.solar;
+        const elRad = THREE.MathUtils.degToRad(Math.max(2, sol.elevation_deg));
+        const azRad = THREE.MathUtils.degToRad(sol.azimuth_deg);
+        sunLight.position.set(95 * Math.cos(elRad) * Math.sin(azRad), 95 * Math.sin(elRad), -95 * Math.cos(elRad) * Math.cos(azRad));
+        const dayF = Math.max(0.08, Math.min(1.0, (sol.elevation_deg + 4) / 28));
+        sunLight.intensity = sol.elevation_deg > 0 ? 2.3 * dayF : 0.08;
+        hemiLight.intensity = 0.25 + 0.5 * dayF;
+
+        if (currentVMode === 'thermal') {
+          const hot = Math.max(0, Math.min(1, (parseFloat(hset) - temp) / 22));
+          matVillaRdc.color.setHSL(0.04 + 0.52 * (1 - hot), 0.85, 0.52);
+          matVillaR1.color.setHSL(0.06 + 0.52 * (1 - hot), 0.82, 0.55);
+        } else {
+          matVillaRdc.color.setHex(0xe7d3b8);
+          matVillaR1.color.setHex(0xf1e3ce);
+        }
+
+        // Populate Left Electricity Cistern 5-tier mini gauge
+        const ec = snap.electricity_cistern;
+        const tr = ec.tiers;
+        document.getElementById('ec-head-val').textContent = `${ec.total_available_kwh.toFixed(1)} kWh`;
+        const miniBar = (lbl, v, cap, col) => `
+          <div style="font-size:10.5px;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;"><span>${lbl}</span><strong style="font-family:monospace;">${v.toFixed(1)}/${cap} kWh</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,Math.round(v/cap*100))}%;background:${col};"></div></div>
+          </div>`;
+        document.getElementById('left-elec-cistern').innerHTML =
+          miniBar("Étage 1 • EcoFlow LFP", tr.tier1_ecoflow_lfp.available_kwh, 4.5, "#10b981") +
+          miniBar("Étage 2 • Parc Atelier 24V", tr.tier2_atelier_24v_pb.available_kwh, 1.26, "#00f0ff") +
+          miniBar("Étage 3 • Outlander PHEV", tr.tier3_outlander_phev.available_kwh, 14.0, "#a855f7") +
+          miniBar("Étage 4 • Réserve 60L SP98", tr.tier4_sp98_atkinson_batch.available_kwh, 144.2, "#f59e0b") +
+          `<div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:monospace;">
+            PV Actif: ${snap.electricity_production.total_installed_pv_w} W • Autonomie 0 soleil: ${ec.autonomy_days_zero_sun.survie_critique_2_5kwh_j} j
+          </div>`;
+
+        // Populate Left Calorific Zones summary
+        const ib = snap.calorific_model.instant_balance_w;
+        document.getElementById('cal-head-val').textContent = `PAC ${snap.thermal.total_hvac_thermal_kw} kW_th`;
+        document.getElementById('left-zones-mini').innerHTML =
+          `<div style="font-size:10px;color:var(--dim);margin-bottom:5px;font-family:monospace;">
+            Solaire vitrages: +${ib.passive_solar_glazing_w}W • Pertes RC: -${ib.total_losses_w}W
+          </div>` +
+          snap.thermal.zones.map(z => `
+            <div style="display:flex;justify-content:space-between;font-size:10.8px;padding:3px 0;border-bottom:1px solid rgba(148,163,184,0.08);">
+              <span>${z.name.split('(')[0].slice(0,22)}</span>
+              <strong style="font-family:monospace;color:var(--cyan);">${z.temp_c}°C → ${z.predicted_temp_1h_c}°C</strong>
+            </div>
+          `).join('');
+      } catch (_) {}
+    }
+
+    // Bind Controls
+    ['sl-hour','sl-month','sl-temp','sl-shutters','chk-ortho','chk-particles','chk-cover'].forEach(id => {
+      document.getElementById(id).addEventListener('input', refreshRealtimeState);
+    });
+    // Auto-update ambient temperature slider when month slider changes for natural seasonal exploration!
+    const MONTHLY_MEAN_T = [6.8, 7.6, 10.4, 13.1, 17.2, 21.4, 24.3, 24.1, 19.8, 15.4, 10.5, 7.5];
+    document.getElementById('sl-month').addEventListener('input', e => {
+      const mIdx = parseInt(e.target.value, 10) - 1;
+      document.getElementById('sl-temp').value = MONTHLY_MEAN_T[mIdx];
+      refreshRealtimeState();
+    });
+
+    ['h-pot','h-gh','h-trees','h-olives','h-mat','h-cist','h-roof','h-rainf','h-mulch','h-pv','h-c4','h-evkm','h-area','h-ubat','h-hset','h-occ'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        refreshAnnualSim();
+        refreshRealtimeState();
+      });
+    });
+
+    document.getElementById('btn-reset-hyp').addEventListener('click', () => {
+      const defs = { 'h-pot':85, 'h-gh':12, 'h-trees':12, 'h-olives':18, 'h-mat':3, 'h-cist':40, 'h-roof':200, 'h-rainf':1.0, 'h-mulch':78, 'h-pv':2.0, 'h-evkm':28, 'h-area':178, 'h-ubat':0.72, 'h-hset':20.5, 'h-occ':3 };
+      Object.entries(defs).forEach(([k, v]) => { document.getElementById(k).value = v; });
+      document.getElementById('h-c4').checked = false;
+      refreshAnnualSim();
+      refreshRealtimeState();
+    });
+
+    document.getElementById('btn-export-hyp').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(YEAR_SIM.hypotheses, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hypotheses_jumeau_berre_les_alpes.json';
+      a.click();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let clockT = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      clockT += 0.014;
+      poolWaterMesh.position.y = -1.52 + Math.sin(clockT * 1.5) * 0.015;
+      polarGrid.rotation.y = clockT * 0.03;
+      particles.forEach(p => {
+        p.t = (p.t + 0.008) % 1.0;
+        p.mesh.position.lerpVectors(p.from, p.to, p.t);
+      });
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    renderAnnualDashboard(YEAR_SIM);
+    refreshAnnualSim();
+    refreshRealtimeState();
+    animate();
+  </script>
+</body>
+</html>

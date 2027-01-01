@@ -1,0 +1,156 @@
+# ==============================================================================
+# Home Assistant Package — Villa Berre-les-Alpes / Les Oliviers (06390)
+# Parcelle cadastrale : REF-HILLSIDE-4290M2 (4 290 m²)
+# Coordonnées exactes : 43.82° N, 7.32° E | Altitude IGN : 415 m
+# Emprise bâtie : Villa 200,35 m² + Terrasse Ouest 42,52 m² + Piscine 12×6 m (111 m³)
+#
+# Installation :
+#   1. Copier `custom_components/berre_digital_twin` dans `/config/custom_components/`
+#   2. Copier ce fichier dans `/config/packages/berre_les_alpes.yaml`
+#   3. Dans `configuration.yaml`, activer les packages :
+#        homeassistant:
+#          latitude: 43.82
+#          longitude: 7.32
+#          elevation: 415
+#          unit_system: metric
+#          time_zone: Europe/Paris
+#          country: FR
+#          packages: !include_dir_named packages
+# ==============================================================================
+
+input_number:
+  piscine_heures_filtration_effectuees:
+    name: "Piscine — Heures de filtration effectuées aujourd'hui"
+    min: 0
+    max: 24
+    step: 0.25
+    unit_of_measurement: "h"
+    icon: mdi:timer-Check-outline
+
+input_select:
+  berre_mode_occupation:
+    name: "Mode d'occupation Villa Berre-les-Alpes"
+    options:
+      - "Présence Confort"
+      - "Absence Courte (Éco)"
+      - "Hivernage / Hors-Gel (415 m)"
+      - "Été & Piscine"
+    initial: "Présence Confort"
+    icon: mdi:home-account
+
+automation:
+  - id: berre_twin_01_protection_hors_gel_415m
+    alias: "Jumeau Berre 01 — Protection Hors-Gel Colline (415 m)"
+    description: >-
+      À 415 m d'altitude, déclenche le brassage antigel de la piscine 12×6 m et coupe
+      l'arrosage des restanques dès que le jumeau détecte un risque de gel (≤ 1,5 °C).
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.villa_berre_les_alpes_ak_5_risque_de_gel_colline_415_m
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: switch.villa_berre_les_alpes_ak_5_autopilote_jumeau_numerique
+        state: "on"
+    action:
+      - service: switch.turn_off
+        target:
+          entity_id:
+            - switch.arrosage_restanques_oliviers
+            - switch.arrosage_jardin_sud
+            - switch.arrosage_massifs_piscine
+      - service: switch.turn_on
+        target:
+          entity_id: switch.piscine_pompe_filtration
+      - service: persistent_notification.create
+        data:
+          title: "❄️ Alerte Hors-Gel Berre-les-Alpes (415 m)"
+          message: "Brassage antigel piscine 12×6 m activé et électrovannes des restanques verrouillées."
+
+  - id: berre_twin_02_occultation_solaire_ouest_ete
+    alias: "Jumeau Berre 02 — Protection Surchauffe Façade Ouest (253° OSO)"
+    description: >-
+      La façade principale et la terrasse donnent plein Ouest-Sud-Ouest (252,7°).
+      Ferme les volets Ouest à 70 % lors des pics d'irradiance d'après-midi par temps chaud.
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.villa_berre_les_alpes_ak_5_surchauffe_solaire_facade_ouest
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: switch.villa_berre_les_alpes_ak_5_autopilote_jumeau_numerique
+        state: "on"
+    action:
+      - service: cover.set_cover_position
+        target:
+          entity_id: cover.volets_terrasse_ouest
+        data:
+          position: 30
+
+  - id: berre_twin_03_volet_piscine_nocturne
+    alias: "Jumeau Berre 03 — Fermeture Nocturne Volet Piscine (-72 % Évaporation)"
+    description: >-
+      Ferme le volet immergé du bassin de 71,8 m² au coucher du soleil pour conserver
+      les calories et économiser ~115 à 160 L d'eau par nuit.
+    trigger:
+      - platform: sun
+        event: sunset
+        offset: "-00:15:00"
+    condition:
+      - condition: state
+        entity_id: switch.villa_berre_les_alpes_ak_5_autopilote_jumeau_numerique
+        state: "on"
+    action:
+      - service: cover.close_cover
+        target:
+          entity_id: cover.piscine_volet_immerge
+
+  - id: berre_twin_04_filtration_piscine_solaire
+    alias: "Jumeau Berre 04 — Filtration Piscine sur Créneau Solaire Optimal"
+    description: >-
+      Lance la pompe de filtration (1,1 kW) pendant le pic solaire calculé sur les pans de toiture
+      jusqu'à atteindre la consigne dynamique T_eau / 2 calculée par le jumeau numérique.
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.villa_berre_les_alpes_ak_5_creneau_solaire_optimal_piscine_pac
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: switch.villa_berre_les_alpes_ak_5_autopilote_jumeau_numerique
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{ states('input_number.piscine_heures_filtration_effectuees') | float(0)
+             < states('sensor.villa_berre_les_alpes_ak_5_duree_filtration_piscine_cible_12x6_m') | float(4) }}
+    action:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.piscine_pompe_filtration
+
+  - id: berre_twin_05_arrosage_restanques_oliviers
+    alias: "Jumeau Berre 05 — Arrosage Goutte-à-Goutte Restanques (ET0 Colline)"
+    description: >-
+      Arrosage matinal à 05h30 modulé par le déficit hydrique ET0 calculé sur les 4 290 m²
+      (oliveraie en pente Ouest, jardin Sud, haies piscine), hors gel et hors pluie.
+    trigger:
+      - platform: time
+        at: "05:30:00"
+    condition:
+      - condition: state
+        entity_id: switch.villa_berre_les_alpes_ak_5_autopilote_jumeau_numerique
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.villa_berre_les_alpes_ak_5_risque_de_gel_colline_415_m
+        state: "off"
+      - condition: numeric_state
+        entity_id: sensor.villa_berre_les_alpes_ak_5_besoin_arrosage_restanques_4_290_m2
+        above: 150
+    action:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.arrosage_restanques_oliviers
+      - delay:
+          minutes: 35
+      - service: switch.turn_off
+        target:
+          entity_id: switch.arrosage_restanques_oliviers

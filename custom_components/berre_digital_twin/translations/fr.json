@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Jumeau Numérique — Villa Berre-les-Alpes (AK 5)",
+        "description": "Reliez vos entités Home Assistant physiques au moteur thermique, solaire, piscine (12×6 m) et arrosage (4 290 m²) géoréférencé à 414,6 m d'altitude.",
+        "data": {
+          "weather_entity": "Entité météo (ex: weather.maison / Météo-France 06390)",
+          "outdoor_temp_entity": "Sonde température extérieure dédiée (optionnel)",
+          "pool_temp_entity": "Sonde température eau piscine",
+          "west_shutters_entity": "Volets roulants façade Ouest (terrasse piscine)",
+          "pool_cover_entity": "Volet immergé piscine (12×6 m)",
+          "twin_server_url": "URL serveur visualiseur 3D (optionnel, ex: http://192.168.1.50:8765)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Le jumeau numérique de la parcelle AK 5 est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options du Jumeau Numérique Berre-les-Alpes",
+        "data": {
+          "weather_entity": "Entité météo",
+          "outdoor_temp_entity": "Sonde température extérieure dédiée",
+          "pool_temp_entity": "Sonde température eau piscine",
+          "west_shutters_entity": "Volets roulants façade Ouest",
+          "pool_cover_entity": "Volet immergé piscine",
+          "twin_server_url": "URL serveur visualiseur 3D"
+        }
+      }
+    }
+  }
+}
