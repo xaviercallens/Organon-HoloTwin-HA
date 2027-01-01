@@ -1,0 +1,9 @@
+services:
+  holotwin-3d:
+    build: .
+    container_name: organon-holotwin-3d
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    environment:
+      - TZ=Europe/Paris
