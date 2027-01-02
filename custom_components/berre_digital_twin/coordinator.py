@@ -59,7 +59,7 @@ class BerreTwinCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             name=DEFAULT_NAME,
             manufacturer="Organon Digital Twin",
             model="Villa 200 m² + Piscine 12×6 m + Terrain 4 290 m² (Alt. 414.6 m)",
-            sw_version="1.0.0",
+            sw_version="4.2.0",
             configuration_url=self.cfg.get(CONF_TWIN_SERVER_URL) or None,
         )
 

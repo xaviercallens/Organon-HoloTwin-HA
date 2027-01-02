@@ -21,8 +21,22 @@ import math
 from pathlib import Path
 from typing import Any
 
+try:
+    from .electric_load_engine import evaluate_instant_appliance_loads
+    from .organic_growth_engine import evaluate_instant_organic_growth
+    from .solar_pv_engine import PVArraySpec, evaluate_pv_array
+except ImportError:
+    from simulator.electric_load_engine import evaluate_instant_appliance_loads
+    from simulator.organic_growth_engine import evaluate_instant_organic_growth
+    from simulator.solar_pv_engine import PVArraySpec, evaluate_pv_array
 
-DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "property_twin.json"
+
+_LOCAL_MODEL_PATH = Path(__file__).resolve().parent / "property_twin.json"
+DEFAULT_MODEL_PATH = (
+    _LOCAL_MODEL_PATH
+    if _LOCAL_MODEL_PATH.exists()
+    else Path(__file__).resolve().parent.parent / "model" / "property_twin.json"
+)
 
 
 def load_property_model(path: Path | str = DEFAULT_MODEL_PATH) -> dict[str, Any]:
@@ -46,9 +60,9 @@ def psychrometrics_magnus_tetens(temp_c: float, rh_pct: float) -> dict[str, floa
 
 def solar_position_and_irradiance(
     timestamp: dt.datetime,
-    lat_deg: float = 43.82,
-    lon_deg: float = 7.32,
-    elevation_m: float = 415.0,
+    lat_deg: float = 43.818572,
+    lon_deg: float = 7.323806,
+    elevation_m: float = 414.59,
     cloud_cover_pct: float = 15.0,
 ) -> dict[str, float]:
     """Return solar elevation, azimuth (deg clockwise from North), GHI, DNI, DHI (W/m2)."""
@@ -189,9 +203,16 @@ class BerreDigitalTwinEngine:
         ecs_tank_temp_c: float = 53.0,
         wc_on_rainwater_cistern: bool = True,
         heating_setpoint_sejour_c: float | None = None,
+        # v4.2 parameters: pvlib soiling, living-soil organic growth & bottom-up load engine
+        panel_soiling_pct: float | None = None,
+        telework_days_per_week: float = 3.0,
+        agro_maturity_year: int = 3,
+        mulching_drip_efficiency: float = 0.78,
+        smart_tempo_sobriety: bool = True,
     ) -> dict[str, Any]:
-        """Evaluate complete instantaneous twin state across all 5 coupled systems."""
+        """Evaluate complete instantaneous twin state across all coupled v4.2 systems."""
         now = timestamp or dt.datetime.now(dt.timezone(dt.timedelta(hours=1)))
+        doy = now.timetuple().tm_yday
         solar = solar_position_and_irradiance(
             now,
             lat_deg=self.loc["latitude"],
@@ -201,42 +222,106 @@ class BerreDigitalTwinEngine:
         )
 
         # ======================================================================
-        # 1. PRODUCTION D'ÉLECTRICITÉ (4 Générateurs Solaires + Bilan Triphasé)
+        # 1. PRODUCTION D'ÉLECTRICITÉ (Moteur pvlib Hay-Davies + IAM Martin-Ruiz
+        #    + Température Cellule Faiman + Huld c-Si + Onduleur PVWatts v5)
         # ======================================================================
         roof_results = []
         total_roof_pv_potential_kw = 0.0
         for plane in self.model["roof_planes"]:
-            poa = plane_of_array_irradiance(solar, plane["tilt_deg"], plane["azimuth_deg"])
-            t_cell = outdoor_temp_c + 0.028 * poa
-            temp_eff = max(0.75, 1.0 - 0.0038 * max(0.0, t_cell - 25.0))
-            pv_kw = plane["pv_peak_kwp_potential"] * (poa / 1000.0) * 0.84 * temp_eff
+            rp_spec = PVArraySpec(
+                array_id=plane["id"],
+                name=plane["name"],
+                peak_kwp=float(plane["pv_peak_kwp_potential"]),
+                tilt_deg=float(plane["tilt_deg"]),
+                azimuth_deg=float(plane["azimuth_deg"]),
+                mounting="close_roof",
+                inverter_pdc0_kw=float(plane["pv_peak_kwp_potential"]) * 1.05,
+                inverter_eta_nom=0.965,
+            )
+            rp_eval = evaluate_pv_array(
+                spec=rp_spec,
+                solar=solar,
+                outdoor_temp_c=outdoor_temp_c,
+                wind_speed_kmh=wind_speed_kmh,
+                doy=doy,
+                month=now.month,
+                soiling_override_pct=panel_soiling_pct,
+            )
+            pv_kw = rp_eval["ac_power_w"] / 1000.0
             total_roof_pv_potential_kw += pv_kw
             roof_results.append(
                 {
                     "id": plane["id"],
                     "name": plane["name"],
-                    "poa_wm2": poa,
+                    "poa_wm2": rp_eval["poa_global_wm2"],
+                    "poa_effective_wm2": rp_eval["poa_effective_wm2"],
+                    "cell_temp_c": rp_eval["cell_temp_c"],
+                    "performance_ratio_pct": rp_eval["performance_ratio_pct"],
                     "pv_potential_kw": round(pv_kw, 2),
                     "pv_peak_kwp": plane["pv_peak_kwp_potential"],
                 }
             )
 
         # A) Champ Principal EcoFlow STREAM 5000 (60° Sud-Ouest, 2.0 -> 5.0 kWc)
-        poa_60_sw = plane_of_array_irradiance(solar, 60.0, 225.0)
-        t_cell_sw = outdoor_temp_c + 0.026 * poa_60_sw
-        eff_sw = max(0.78, 1.0 + 0.0035 * (25.0 - t_cell_sw))
-        ecoflow_pv_w = round(ecoflow_pv_kwp * 1000.0 * (poa_60_sw / 1000.0) * 0.88 * 0.97 * eff_sw, 0)
+        ecoflow_spec = PVArraySpec(
+            array_id="ecoflow_60sw",
+            name="Champ Principal EcoFlow STREAM 5000 (60° SO)",
+            peak_kwp=float(ecoflow_pv_kwp),
+            tilt_deg=60.0,
+            azimuth_deg=225.0,
+            mounting="open_rack",
+            inverter_pdc0_kw=max(2.6, float(ecoflow_pv_kwp) * 1.05),
+            inverter_eta_nom=0.968,
+            horizon_shade_profile="clear",
+        )
+        pv_ecoflow_detail = evaluate_pv_array(
+            ecoflow_spec, solar, outdoor_temp_c, wind_speed_kmh, doy, now.month, panel_soiling_pct
+        )
+        ecoflow_pv_w = pv_ecoflow_detail["ac_power_w"]
 
-        # B) Champ Autonome Atelier Eco-Worthy 24V (4 panneaux au sol SSO, ombrage partiel olivier 0.82)
-        poa_atelier = plane_of_array_irradiance(solar, 35.0, 205.0)
-        atelier_pv_w = round(1600.0 * (poa_atelier / 1000.0) * 0.84 * 0.82 * eff_sw, 0)
+        # B) Champ Autonome Atelier Eco-Worthy 24V (4 panneaux au sol 35° SSO, ombrage partiel olivier)
+        atelier_spec = PVArraySpec(
+            array_id="atelier_24v_ground",
+            name="Champ Sol Atelier Eco-Worthy 24V (35° SSO)",
+            peak_kwp=1.6,
+            tilt_deg=35.0,
+            azimuth_deg=205.0,
+            mounting="open_rack",
+            inverter_pdc0_kw=1.8,
+            inverter_eta_nom=0.945,
+            dc_wiring_mismatch_loss=0.035,
+            horizon_shade_profile="olive_canopy_ssw",
+        )
+        pv_atelier_detail = evaluate_pv_array(
+            atelier_spec, solar, outdoor_temp_c, wind_speed_kmh, doy, now.month, panel_soiling_pct
+        )
+        atelier_pv_w = pv_atelier_detail["ac_power_w"]
 
         # C) Champ Chantier C4 Toit/Talus Citerne 40 m3 (3.0 kWc sur 3 micro-onduleurs triphasés)
-        poa_c4 = plane_of_array_irradiance(solar, 30.0, 200.0)
-        citerne_c4_potential_w = round(3000.0 * (poa_c4 / 1000.0) * 0.87 * 0.98 * eff_sw, 0)
+        c4_spec = PVArraySpec(
+            array_id="citerne_c4_3phase",
+            name="Champ Chantier C4 Citerne 40 m³ (30° SSO Triphasé)",
+            peak_kwp=3.0,
+            tilt_deg=30.0,
+            azimuth_deg=200.0,
+            mounting="open_rack",
+            inverter_pdc0_kw=3.15,
+            inverter_eta_nom=0.965,
+            horizon_shade_profile="clear",
+        )
+        pv_c4_detail = evaluate_pv_array(
+            c4_spec, solar, outdoor_temp_c, wind_speed_kmh, doy, now.month, panel_soiling_pct
+        )
+        citerne_c4_potential_w = pv_c4_detail["ac_power_w"]
         citerne_c4_active_w = citerne_c4_potential_w if citerne_pv_enabled else 0.0
 
         total_installed_pv_w = round(ecoflow_pv_w + atelier_pv_w + citerne_c4_active_w, 0)
+        active_specs_stc_w = (
+            ecoflow_pv_kwp * pv_ecoflow_detail["poa_global_wm2"]
+            + 1.6 * pv_atelier_detail["poa_global_wm2"]
+            + (3.0 * pv_c4_detail["poa_global_wm2"] if citerne_pv_enabled else 0.0)
+        )
+        mean_pv_pr_pct = round(100.0 * total_installed_pv_w / active_specs_stc_w, 1) if active_specs_stc_w > 25.0 else 0.0
 
         # ======================================================================
         # 2. CAVE & ATELIER PSYCHROMÉTRIE + HEXA PRO R290 BIMODAL
@@ -553,15 +638,28 @@ class BerreDigitalTwinEngine:
 
         evap_liters_day = round(max(0.0, evap_loss_kw * 24.0 / 0.68), 0)
 
-        et0_mm_day = max(
-            0.4, round(0.11 * max(0.0, outdoor_temp_c + 3.0) * (1.0 - 0.35 * (cloud_cover_pct / 100.0)), 2)
+        # Biophysical FAO-56 Penman-Monteith ET0 + WOFOST/LINTUL3 + AquaCrop instant organic growth telemetry
+        organic_growth_state = evaluate_instant_organic_growth(
+            doy=doy,
+            month=now.month,
+            outdoor_temp_c=outdoor_temp_c,
+            outdoor_humidity_pct=outdoor_humidity_pct,
+            wind_speed_kmh=wind_speed_kmh,
+            ghi_wm2=solar["ghi_wm2"],
+            rain_24h_mm=rain_24h_mm,
+            cistern_fill_pct=100.0 * cistern_level_m3 / 40.0,
+            mulching_drip_efficiency=mulching_drip_efficiency,
+            agro_maturity_year=agro_maturity_year,
+            lat_deg=self.loc["latitude"],
+            altitude_m=self.loc["elevation_m"],
         )
+        et0_mm_day = organic_growth_state["et0_fao56_mm_day"]
         irrigation_out = []
         total_garden_water_l = 0.0
         for iz in self.model["irrigation_zones"]:
             etc_mm = et0_mm_day * iz["crop_kc"]
             deficit_mm = max(0.0, etc_mm - 0.85 * rain_24h_mm)
-            liters_needed = round(deficit_mm * iz["area_m2"] * 0.18, 0)
+            liters_needed = round(deficit_mm * iz["area_m2"] * max(0.12, 0.34 - 0.20 * mulching_drip_efficiency), 0)
             runtime_min = 0 if frost_risk else round((liters_needed / iz["drip_flow_lph"]) * 60.0)
             total_garden_water_l += liters_needed
             irrigation_out.append(
@@ -669,13 +767,27 @@ class BerreDigitalTwinEngine:
 
         ev_charge_power_w = ev_recommended_amps * 230.0
 
-        # Triphasé House Loads (L1: vitaux + EcoFlow 800W plug; L2: Daikin PAC; L3: Piscine + ECS)
-        pool_pump_active_w = 1100.0 if (10 <= now.hour < 10 + int(math.ceil(filtration_hours))) else 0.0
-        base_vital_l1_w = 320.0  # Frigo + Box + LED + VMC/surpresseur lissé
-        phase_l1_load_w = base_vital_l1_w
-        phase_l2_load_w = round(total_hvac_elec_kw * 1000.0, 0)
-        phase_l3_load_w = round(pool_pump_active_w + ecs_heating_elec_w, 0)
-        total_house_ac_load_w = phase_l1_load_w + phase_l2_load_w + phase_l3_load_w
+        # Bottom-Up Triphasé House Loads (Powercalc + RAMP + BDEW H0 engine across L1/L2/L3)
+        appliance_loads = evaluate_instant_appliance_loads(
+            timestamp=now,
+            occupants=occ,
+            outdoor_temp_c=outdoor_temp_c,
+            outdoor_humidity_pct=outdoor_humidity_pct,
+            cave_temp_c=cave_temp_c,
+            solar_elevation_deg=solar["elevation_deg"],
+            hvac_daikin_elec_kw=total_hvac_elec_kw,
+            ecs_heating_elec_w=ecs_heating_elec_w,
+            pool_filtration_hours=filtration_hours,
+            ev_router_power_w=ev_charge_power_w,
+            atelier_24v_dc_w=hexa_dc_draw_w,
+            tempo_color=tempo_color_u,
+            smart_tempo_sobriety=smart_tempo_sobriety,
+            telework_days_per_week=telework_days_per_week,
+        )
+        phase_l1_load_w = appliance_loads["phases_gross_w"]["phase_l1_w"]
+        phase_l2_load_w = appliance_loads["phases_gross_w"]["phase_l2_w"]
+        phase_l3_load_w = appliance_loads["phases_gross_w"]["phase_l3_w"]
+        total_house_ac_load_w = appliance_loads["phases_gross_w"]["total_house_ac_w"]
 
         # EcoFlow STREAM 5000 grid injection (up to 800 W on L1 when above seasonal SoC floor, or HC charging)
         force_hc_charge = is_hc and tempo_color_u in ("RED", "WHITE") and ecoflow_soc_pct < 95.0
@@ -728,11 +840,22 @@ class BerreDigitalTwinEngine:
             "citerne_c4_potential_w": citerne_c4_potential_w,
             "citerne_c4_enabled": citerne_pv_enabled,
             "villa_roof_max_potential_kw": round(total_roof_pv_potential_kw, 2),
+            "mean_performance_ratio_pct": mean_pv_pr_pct,
+            "ecoflow_cell_temp_c": pv_ecoflow_detail["cell_temp_c"],
+            "pv_arrays_detail": {
+                "ecoflow_60sw": pv_ecoflow_detail,
+                "atelier_24v": pv_atelier_detail,
+                "citerne_c4": pv_c4_detail,
+            },
+            "consumption_breakdown": appliance_loads,
             "triphase_linky": {
                 "phase_l1_vitaux_ecoflow_net_w": l1_net_w,
                 "phase_l2_chauffage_daikin_net_w": l2_net_w,
                 "phase_l3_piscine_ecs_net_w": l3_net_w,
                 "total_house_consumption_w": round(total_house_ac_load_w + hexa_dc_draw_w, 0),
+                "incompressible_base_w": appliance_loads["flexibility"]["incompressible_base_w"],
+                "flexible_shiftable_w": appliance_loads["flexibility"]["flexible_shiftable_active_w"],
+                "max_phase_breaker_pct": appliance_loads["triphase_breaker_diagnostics"]["max_phase_load_pct"],
                 "ecoflow_l1_injection_or_charge_w": ecoflow_grid_exchange_w,
                 "linky_algebraic_net_w": linky_net_algebraic_w,
                 "grid_import_billed_w": grid_import_billed_w,
@@ -905,6 +1028,7 @@ class BerreDigitalTwinEngine:
             "electricity_cistern": electricity_cistern,
             "calorific_model": calorific_model,
             "water_system": water_system,
+            "organic_growth": organic_growth_state,
             "thermal": {
                 "total_hvac_thermal_kw": round(total_hvac_thermal_kw, 2),
                 "total_hvac_elec_kw": round(total_hvac_elec_kw, 2),
@@ -1007,6 +1131,7 @@ class BerreDigitalTwinEngine:
                     citerne_pv_enabled=citerne_pv_enabled if smart else False,
                     occupants=occupants,
                     wc_on_rainwater_cistern=smart,
+                    smart_tempo_sobriety=smart,
                 )
 
                 # Dynamic EcoFlow STREAM 5000 battery SoC integration over 1h
