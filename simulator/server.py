@@ -153,6 +153,10 @@ class TwinRequestHandler(BaseHTTPRequestHandler):
                 ecs_tank_temp_c=_qfloat(qs, "ecs_temp", LIVE_HA_STATE["ecs_tank_temp_c"]),
                 wc_on_rainwater_cistern=_qbool(qs, "wc_rain", LIVE_HA_STATE["wc_on_rainwater_cistern"]),
                 heating_setpoint_sejour_c=setpoint_sejour,
+                panel_soiling_pct=float(qs["soiling"][0]) if "soiling" in qs else None,
+                telework_days_per_week=_qfloat(qs, "telework", 3.0),
+                agro_maturity_year=int(_qfloat(qs, "maturity", 3)),
+                mulching_drip_efficiency=_qfloat(qs, "mulch", 0.78),
                 zone_temps_c=LIVE_HA_STATE["zone_temps_c"],
             )
             self._send_json(snap)
@@ -202,7 +206,7 @@ def main() -> None:
     args = parser.parse_args()
 
     server = ThreadingHTTPServer((args.host, args.port), TwinRequestHandler)
-    print(f"Berre-les-Alpes Digital Twin v3.0 running on http://{args.host}:{args.port}", flush=True)
+    print(f"Berre-les-Alpes Digital Twin v4.2 running on http://{args.host}:{args.port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

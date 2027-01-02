@@ -40,6 +40,9 @@ SERVICE_YEAR_SCHEMA = vol.Schema(
         vol.Optional("orchard_trees_count"): vol.Coerce(int),
         vol.Optional("olive_trees_count"): vol.Coerce(int),
         vol.Optional("agro_maturity_year"): vol.Coerce(int),
+        vol.Optional("compost_brf_amendment"): vol.Coerce(float),
+        vol.Optional("panel_soiling_loss_pct"): vol.Coerce(float),
+        vol.Optional("telework_days_per_week"): vol.Coerce(float),
     }
 )
 
